@@ -33,6 +33,9 @@ export function AppShell() {
 
   const modul = nav.data?.modul ?? [];
   const menuPerKode = useMemo(() => new Map(semuaMenu(nav.data).map((m) => [m.kode, m])), [nav.data]);
+  // Dashboard (Ringkasan Laba Rugi) bisa disembunyikan atau tidak boleh dibuka: tabnya tidak tampil dan
+  // alamat "/" dibuka sebagai beranda dari server (saat ini Penerimaan Penjualan).
+  const adaDashboard = !nav.data || menuPerKode.has(KODE_DASHBOARD) || !nav.data.beranda;
   const menuAktif = pathname === "/" ? { kode: KODE_DASHBOARD } : nav.data ? menuDariPath(nav.data, pathname) : null;
   const kodeAktif = menuAktif?.kode ?? null;
   const namaTab = (kode) => (kode === KODE_DASHBOARD ? "Dashboard" : menuPerKode.get(kode)?.nama ?? "");
@@ -41,6 +44,10 @@ export function AppShell() {
   // Alamat browser -> tab. Alamat yang bukan milik menu yang boleh dibuka dialihkan ke Dashboard.
   useEffect(() => {
     if (!nav.data) return;
+    if (pathname === "/" && !adaDashboard) {
+      navigate(nav.data.beranda, { replace: true });
+      return;
+    }
     const menu = pathname === "/" ? { kode: KODE_DASHBOARD } : menuDariPath(nav.data, pathname);
     if (menu) {
       buka(menu.kode, pathname + search);
@@ -48,7 +55,7 @@ export function AppShell() {
       toast.error("Halaman tidak ditemukan, atau Anda belum punya akses ke menu itu.", { id: "alamat-tidak-dikenal" });
       navigate("/", { replace: true });
     }
-  }, [nav.data, pathname, search, buka, navigate]);
+  }, [nav.data, adaDashboard, pathname, search, buka, navigate]);
 
   // Hak dicabut atau ganti akun: tab yang tidak lagi boleh dibuka ikut tertutup.
   useEffect(() => {
@@ -84,7 +91,7 @@ export function AppShell() {
 
       <div className="min-w-0 flex-1">
         <BilahAtas pengguna={pengguna} onBukaLaci={() => setLaciTerbuka(true)} adaMenu={modul.length > 0} />
-        <BarisTab namaTab={namaTab} kodeAktif={kodeAktif} />
+        <BarisTab namaTab={namaTab} kodeAktif={kodeAktif} adaDashboard={adaDashboard} />
         <main className="max-w-[1600px] px-3 py-5 sm:px-5 md:px-6 md:py-6 lg:px-8">
           {nav.isPending ? (
             <div className="space-y-3">

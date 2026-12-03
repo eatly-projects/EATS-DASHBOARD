@@ -5,6 +5,7 @@ import {
   FiArrowDownCircle,
   FiArrowUpCircle,
   FiCreditCard,
+  FiDollarSign,
   FiRepeat,
   FiBarChart2,
   FiBookOpen,
@@ -50,6 +51,7 @@ export const IKON_MENU = {
   pembayaran: FiArrowUpCircle,
   transfer_bank: FiRepeat,
   histori_bank: FiClock,
+  penerimaan_penjualan: FiDollarSign,
   umur_piutang: FiCalendar,
   ringkasan_laba_rugi: FiBarChart2,
   laporan_keuangan: FiPieChart,
@@ -78,6 +80,7 @@ export const KETERANGAN_MENU = {
   pembayaran: "Catat uang keluar dari rekening atau kas, misalnya bayar listrik, gaji, atau melunasi utang beban",
   transfer_bank: "Pindahkan uang antar-rekening, misalnya mengisi kas kecil dari BCA",
   histori_bank: "Semua uang masuk dan keluar satu rekening, beserta saldo berjalannya",
+  penerimaan_penjualan: "Semua invoice klien dari aplikasi Operasional: yang sudah dibayar dan yang masih belum dibayar",
   umur_piutang: "Piutang klien dari aplikasi Operasional per pelanggan, dikelompokkan menurut lama telatnya",
   laporan_keuangan: "Neraca, Laba Rugi, Neraca Percobaan, Buku Besar, dan Jurnal; bisa diunduh Excel atau dicetak",
 };

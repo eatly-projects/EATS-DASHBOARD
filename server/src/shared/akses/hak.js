@@ -4,7 +4,7 @@
 //   - Modul khusus Administrator (Pengaturan) tidak pernah terbuka untuk Operator.
 import { kueri } from "../db/pool.js";
 import { AppError } from "../http.js";
-import { MODUL, SEMUA_AKSI, aksiMenu, cariMenu, semuaMenu } from "./menu.js";
+import { MENU_TERSEMBUNYI, MODUL, SEMUA_AKSI, aksiMenu, cariMenu, semuaMenu } from "./menu.js";
 
 export const AKSI = SEMUA_AKSI;
 export const NAMA_AKSI = { lihat: "Lihat", buat: "Buat", ubah: "Ubah", hapus: "Hapus" };
@@ -51,14 +51,24 @@ export function wajibHak(menuKode, aksi) {
   };
 }
 
-/** Isi bilah ikon dan panel menu: hanya menu yang boleh dilihat; modul tanpa menu dibuang. */
-export function susunNavigasi(hak) {
+/** Alamat halaman pembuka: Ringkasan kalau tampil, lalu Penerimaan Penjualan, lalu menu pertama. */
+function alamatBeranda(modul) {
+  const menu = modul.flatMap((m) => m.menu);
+  const cari = (kode) => menu.find((x) => x.kode === kode);
+  return (cari("ringkasan_laba_rugi") ?? cari("penerimaan_penjualan") ?? menu[0])?.path ?? null;
+}
+
+/**
+ * Isi bilah ikon dan panel menu: hanya menu yang boleh dilihat dan tidak disembunyikan; modul tanpa menu
+ * dibuang. `beranda` = alamat yang dibuka saat masuk dan saat menekan "/".
+ */
+export function susunNavigasi(hak, { tersembunyi = MENU_TERSEMBUNYI } = {}) {
   const modul = MODUL.map((m) => ({
     kode: m.kode,
     nama: m.nama,
     menu: m.menu
-      .filter((menu) => boleh(hak, menu.kode, "lihat"))
+      .filter((menu) => !tersembunyi.has(menu.kode) && boleh(hak, menu.kode, "lihat"))
       .map((menu) => ({ kode: menu.kode, nama: menu.nama, jenis: menu.jenis, path: menu.path, hak: hak[menu.kode] })),
   })).filter((m) => m.menu.length > 0);
-  return { modul };
+  return { modul, beranda: alamatBeranda(modul) };
 }

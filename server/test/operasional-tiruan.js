@@ -127,6 +127,85 @@ export function contohPiutang(override = {}) {
   return { ...isi, ...ringkas(isi.baris), ...override };
 }
 
+/** contohPiutang dengan kolom §105 (kontrak bagian 17): invoice CO, invoice gabungan dua PO, invoice tanpa CO. */
+export function contohPiutang105() {
+  const d = contohPiutang();
+  const [co1, po1, po2, co4] = d.baris;
+  Object.assign(co1, {
+    brands: ["Hangry"],
+    tanggal_invoice: "2026-11-04",
+    nomor_invoice: "01-Hangry/XI/2026",
+    jatuh_tempo: "2026-11-11",
+    invoice: [
+      { nomor: "01-Hangry/XI/2026", tanggal: "2026-11-04", jatuh_tempo: "2026-11-11", hardcopy_dikirim_at: "2026-11-05" },
+      { nomor: "02-Hangry/XI/2026", tanggal: "2026-11-06", jatuh_tempo: "2026-11-13", hardcopy_dikirim_at: null },
+    ],
+    hardcopy_dikirim_at: null,
+    pembayaran: [
+      { tanggal: "2026-11-10", jumlah_rp: 300000, metode: "transfer", rekening: { id: "r1", bank: "BCA", nomor_akhir: "8811" } },
+      { tanggal: "2026-11-12", jumlah_rp: 100000, metode: "tunai", rekening: null },
+    ],
+    po_klien: [],
+    url_terkait: [{ label: "Confirmation Order", url: `${DASAR}/co/aaaaaaaa-0000-4000-8000-000000000001?tab=co` }],
+  });
+  Object.assign(po1, {
+    tanggal_invoice: "2026-10-27",
+    nomor_invoice: "01-Boomboo-PO/XI/2026",
+    invoice: [{ nomor: "01-Boomboo-PO/XI/2026", tanggal: "2026-10-27", jatuh_tempo: "2026-11-10", hardcopy_dikirim_at: "2026-10-28" }],
+    hardcopy_dikirim_at: "2026-10-28",
+    pembayaran: [],
+    po_klien: [
+      { id: "p1", nomor: "PO-KLIEN-77" },
+      { id: "p2", nomor: "PO-KLIEN-78" },
+    ],
+    url_terkait: [
+      { label: "PO PO-KLIEN-77", url: "https://boomboo-operations.vercel.app/pesanan-klien/po/p1?tab=po" },
+      { label: "PO PO-KLIEN-78", url: "http://bukan-https.contoh/po/p2" },
+    ],
+  });
+  for (const x of [po2, co4]) {
+    Object.assign(x, {
+      tanggal_invoice: x.tanggal_dokumen,
+      nomor_invoice: x.nomor_dokumen,
+      invoice: [],
+      hardcopy_dikirim_at: "2026-11-20",
+      pembayaran: [{ tanggal: "2026-11-20", jumlah_rp: Number(x.dibayar_rp), metode: null, rekening: null }],
+      po_klien: [],
+      url_terkait: [],
+    });
+  }
+  d.invoice_tanpa_co = [
+    {
+      jenis_dokumen: "invoice_tanpa_co",
+      id_dokumen: "dddddddd-0000-4000-8000-000000000005",
+      nomor_dokumen: "05-Boomboo/XI/2026",
+      nomor_po_klien: null,
+      customer: { id: null, kode: null, nama: "Pembeli Langsung", telepon: null },
+      segmen: "retail",
+      brands: ["Boomboo"],
+      tanggal_dokumen: "2026-11-21",
+      jatuh_tempo: "2026-11-28",
+      total_tagihan_rp: 200000,
+      total_retur_rp: 0,
+      dibayar_rp: 200000,
+      dikembalikan_rp: 0,
+      sisa_rp: 0,
+      harus_dikembalikan_rp: 0,
+      umur_piutang: null,
+      status: "lunas",
+      url_operasional: "https://boomboo-operations.vercel.app/invoice-tanpa-co/dddddddd",
+      tanggal_invoice: "2026-11-21",
+      nomor_invoice: "05-Boomboo/XI/2026",
+      invoice: [],
+      hardcopy_dikirim_at: null,
+      pembayaran: [{ tanggal: "2026-11-21", jumlah_rp: 200000, metode: "transfer", rekening: { id: "r2", bank: "Mandiri", nomor_akhir: "1234" } }],
+      po_klien: [],
+      url_terkait: [],
+    },
+  ];
+  return d;
+}
+
 /**
  * Menyalakan tiruan di 127.0.0.1 port acak (atau `port`).
  * Opsi: status (bawaan 200), isi (data §89), tunda (ms sebelum menjawab), mentah (teks jawaban apa adanya),

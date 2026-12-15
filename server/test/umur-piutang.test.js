@@ -241,11 +241,11 @@ describe("GET /api/umur-piutang", () => {
     assert.equal((await panggil(app.url, dengan, "GET", "/umur-piutang")).status, 200);
   });
 
-  test("navigasi admin memuat Penjualan › Umur Piutang", async () => {
+  test("Umur Piutang sedang disembunyikan dari navigasi (3 Des 2026), API-nya tetap jalan", async () => {
     const r = await api("/navigasi");
     const penjualan = r.body.data.modul.find((m) => m.kode === "penjualan");
-    assert.ok(penjualan, "modul penjualan belum ada");
-    assert.deepEqual(penjualan.menu.map((m) => m.kode), ["umur_piutang", "jurnal_otomatis"]);
-    assert.equal(penjualan.menu[0].path, "/penjualan/umur-piutang");
+    assert.ok(!penjualan.menu.some((m) => m.kode === "umur_piutang"));
+    assert.deepEqual(penjualan.menu.map((m) => m.kode), ["penerimaan_penjualan", "jurnal_otomatis"]);
+    assert.equal((await api("/umur-piutang")).status, 200);
   });
 });

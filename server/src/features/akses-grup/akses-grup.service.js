@@ -3,15 +3,18 @@ import { dalamTransaksi, pool } from "../../shared/db/pool.js";
 import { galat } from "../../shared/http.js";
 import { catatLog } from "../../shared/log/log.js";
 import { AKSI, NAMA_AKSI } from "../../shared/akses/hak.js";
-import { aksiMenu, cariMenu, menuMatriks } from "../../shared/akses/menu.js";
+import { MENU_TERSEMBUNYI, aksiMenu, cariMenu, menuMatriks } from "../../shared/akses/menu.js";
 
 const POLA_UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 export const pastikanId = (id, pesan) => {
   if (!POLA_UUID.test(String(id))) throw galat.tidakAda(pesan);
 };
 
-/** Mengecek dan merapikan hak kiriman browser: Buat/Ubah/Hapus otomatis menyalakan Lihat. */
-export function rapikanHak(hak) {
+/**
+ * Mengecek dan merapikan hak kiriman browser: Buat/Ubah/Hapus otomatis menyalakan Lihat.
+ * Menu tersembunyi tidak bisa diatur (haknya yang sudah ada dibiarkan, lihat simpanGrup).
+ */
+export function rapikanHak(hak, tersembunyi = MENU_TERSEMBUNYI) {
   const hasil = {};
   for (const [kode, centang] of Object.entries(hak ?? {})) {
     const menu = cariMenu(kode);
@@ -19,6 +22,7 @@ export function rapikanHak(hak) {
     if (menu.modul.khususAdministrator) {
       throw galat.permintaan(`Menu ${menu.nama} khusus Administrator dan tidak bisa diatur lewat akses grup.`);
     }
+    if (tersembunyi.has(kode)) throw galat.permintaan(`Menu ${menu.nama} sedang disembunyikan dan tidak bisa diatur.`);
     const dimiliki = aksiMenu(menu);
     for (const a of AKSI) {
       if (centang[a] && !dimiliki.includes(a)) {
@@ -68,7 +72,8 @@ export async function ambilGrup(id, db = pool) {
   return {
     ...rows[0],
     anggota: anggota.rows,
-    hak: Object.fromEntries(hak.rows.map(({ menu_kode, ...h }) => [menu_kode, h])),
+    // Hak menu tersembunyi tetap tersimpan, tetapi tidak dikirim: browser hanya mengatur menu yang tampil.
+    hak: Object.fromEntries(hak.rows.filter((r) => !MENU_TERSEMBUNYI.has(r.menu_kode)).map(({ menu_kode, ...h }) => [menu_kode, h])),
   };
 }
 
@@ -102,7 +107,8 @@ export async function simpanGrup(req, id, { nama, keterangan, anggota, hak }) {
       if (e.code === "23505") throw galat.bentrok("Nama akses grup itu sudah dipakai.");
       throw e;
     }
-    await k.query("delete from akses_grup_hak where grup_id = $1", [grupId]);
+    // Hak menu yang sedang disembunyikan tidak ikut dihapus, supaya utuh saat menunya dimunculkan lagi.
+    await k.query("delete from akses_grup_hak where grup_id = $1 and not (menu_kode = any($2::text[]))", [grupId, [...MENU_TERSEMBUNYI]]);
     for (const [menuKode, h] of Object.entries(hakRapi)) {
       await k.query(
         "insert into akses_grup_hak (grup_id, menu_kode, lihat, buat, ubah, hapus) values ($1, $2, $3, $4, $5, $6)",

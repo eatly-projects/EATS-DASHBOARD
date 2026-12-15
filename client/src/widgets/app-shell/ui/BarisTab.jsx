@@ -13,10 +13,11 @@ import { cn } from "@/shared/lib/cn";
 import { KODE_DASHBOARD, useTab } from "../model/useTab";
 
 /** Baris tab menu yang terbuka, seperti Accurate. Tab aktif ditandai garis merah di bawahnya. */
-export function BarisTab({ namaTab, kodeAktif }) {
+export function BarisTab({ namaTab, kodeAktif, adaDashboard = true }) {
   const { tab: semuaTab, tutup, tutupSemua } = useTab();
   // Tab yang namanya belum diketahui (navigasi masih dimuat, atau menunya tidak boleh dibuka) tidak ditampilkan.
-  const tab = semuaTab.filter((t) => t.kode === KODE_DASHBOARD || namaTab(t.kode));
+  // Tab Dashboard tidak tampil kalau Dashboard disembunyikan atau tidak boleh dibuka.
+  const tab = semuaTab.filter((t) => (t.kode === KODE_DASHBOARD ? adaDashboard : namaTab(t.kode)));
   const navigate = useNavigate();
   const barisRef = useRef(null);
 
@@ -96,7 +97,7 @@ export function BarisTab({ namaTab, kodeAktif }) {
                   navigate("/");
                 }}
               >
-                Tutup semua tab kecuali Dashboard
+                {adaDashboard ? "Tutup semua tab kecuali Dashboard" : "Tutup semua tab"}
               </DropdownMenuItem>
             </>
           )}

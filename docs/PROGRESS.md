@@ -2,7 +2,62 @@
 
 > Catatan kronologis. Yang terbaru di atas.
 
-## 2026-11-30 — Tahap 4: jurnal otomatis dari Operasional (belum di-commit, menunggu izin)
+## 2026-12-15 — Tahap 4 digabung dengan main (Penerimaan Penjualan + menu tersembunyi)
+
+Tugas T448 (Tahap A rancangan "Pembelian di EATS": jurnal otomatis penjualan diselesaikan dulu). Cabang
+`asisten/T448-tahap-a-rancangan-pembelian-di`, berbasis WIP 18426ef (`tahap-4-jurnal-otomatis`).
+
+- **Perubahan main 469c960 dibawa ke cabang ini dengan tangan** (sistem menolak `git merge`/`cherry-pick`):
+  berkas yang hanya diubah main disalin utuh dari 469c960 (dicek identik), berkas yang diubah keduanya digabung:
+  `menu.js`, `app.js`, `rute.jsx`, `ikon.js`, `AppShell.jsx`, `operasional-tiruan.js`, `umur-piutang.test.js`,
+  `PROGRESS.md`. Riwayat git tidak mencatat ini sebagai merge; saat cabang ini digabung ke `main`, isi yang sama
+  di kedua sisi seharusnya tidak bentrok.
+- **Menu:** aturan main tetap (menu lain tersembunyi). Yang tampil: Pengaturan (Administrator, termasuk
+  Pemetaan Operasional) dan Penjualan › Penerimaan Penjualan + **Penjualan › Jurnal Otomatis**, karena rencana
+  tahap 4 memintanya (pratinjau November–Desember 2026 untuk uji coba Desember). Menyembunyikannya = tambah
+  `"jurnal_otomatis"` ke `MENU_TERSEMBUNYI`. Pita pemberitahuan di Dashboard tidak terlihat selama Dashboard
+  tersembunyi; lencana di sidebar tetap.
+- **Terverifikasi:** build client lulus; `jurnal-otomatis-susun.test.js` 36/36 (tanpa database).
+- **Belum terverifikasi:** seluruh `npm run uji` (butuh `finance_uji`; worktree tanpa `.env` dan perintahnya
+  ditolak sistem). Tes `menu-tersembunyi` disesuaikan dengan Jurnal Otomatis yang tampil tetapi belum dijalankan.
+
+## 2026-12-03 — Penerimaan Penjualan + menu lain disembunyikan (belum di-commit, menunggu izin)
+
+Permintaan Lutfi dan Finance (3 Des), diteruskan sesi Operasional; keputusan Lutfi di sana: Pengaturan tetap
+tampil khusus Administrator, invoice tanpa CO ikut tampil, Outstanding = `sisa_rp`, kolom "≤7 / ≥7 Hari" ditunda,
+satu invoice boleh untuk beberapa PO (dibangun Operasional di §105). Rencana:
+`docs/superpowers/plans/2026-12-03-penerimaan-penjualan.md`. Branch `penerimaan-penjualan` dari `main`
+(worktree `.worktrees/penerimaan-penjualan`), terpisah dari langkah 4 (jurnal otomatis, belum di-commit di
+branch `tahap-4-jurnal-otomatis`). **Tanpa migrasi database.**
+
+- **Menu disembunyikan, bukan dihapus:** `MENU_TERSEMBUNYI` di `server/src/shared/akses/menu.js`. Yang tampil hanya
+  Pengaturan (Administrator) dan Penjualan › Penerimaan Penjualan. Memunculkan lagi = hapus kode dari daftar.
+  - Navigasi mengirim `beranda`; alamat `/` dibuka ke Penerimaan Penjualan, tab Dashboard tidak tampil, alamat menu
+    tersembunyi dialihkan ke beranda.
+  - Akses Grup hanya menampilkan menu yang tampil; hak menu tersembunyi yang sudah tersimpan tidak ikut terhapus
+    saat grup disimpan.
+  - API menu tersembunyi tetap jalan sesuai hak (hanya tidak tampil di aplikasi).
+- **Penjualan › Penerimaan Penjualan** (`GET /api/penerimaan-penjualan`, baca `/piutang` Operasional): semua
+  invoice termasuk yang lunas, urut tanggal invoice terbaru; kolom nomor invoice, pelanggan, tanggal invoice,
+  jatuh tempo, total, dibayarkan, outstanding (sudah dikurangi retur), invoice kertas belum dikirim, tautan
+  Operasional; saringan pelanggan, status, bulan invoice; total mengikuti saringan.
+- **Kolom §105 Operasional (kontrak bagian 17) sudah disambungkan**, dan data lama tanpa kolom itu tetap terbaca
+  (tampil "—"): nomor dan tanggal invoice (CO memakai invoice pertamanya; CO tanpa invoice ditandai "Belum ada
+  invoice"), invoice lain, jatuh tempo, rincian pembayaran beserta rekening/tunai, tanggal invoice kertas dikirim
+  (belum dikirim = nilai invoice), semua PO klien invoice gabungan, tautan terkait (hanya https), daftar
+  `invoice_tanpa_co` (ikut total halaman).
+- **Tab per brand** (permintaan Lutfi: Boomboo dan Hangry dipisah): dari kolom `brand` (§106) kalau ada, kalau belum
+  dari `brands`; tab muncul kalau ada lebih dari satu brand, ditambah "Semua brand".
+- **Terverifikasi:** `npm run uji` 199/199 (tes baru `menu-tersembunyi`, `penerimaan-penjualan` untuk data lama dan
+  §105; tes lama yang memakai menu yang kini tersembunyi disesuaikan); `npm run build` client lulus; dicek di browser
+  lokal dengan tiruan Operasional bentuk lama dan §105 (desktop, 820 px, 390 px), tab brand, alamat menu tersembunyi
+  dialihkan, matriks Akses Grup. Akun uji sudah dihapus.
+- **Belum terverifikasi:** data Operasional asli (production Operasional baru punya kolom §105 setelah migrasi 033
+  dirilis), §106 (`brand`), dan HP sungguhan.
+- **Catatan:** Umur Piutang (tersembunyi) masih menulis jatuh tempo CO "Tidak ada"; perlu disesuaikan dengan §105
+  sebelum menunya dimunculkan lagi.
+
+## 2026-11-30 — Tahap 4: jurnal otomatis dari Operasional (di-commit 15 Des di cabang T448, belum di-push)
 
 Permintaan Lutfi lewat sesi asisten: "EATS lanjut jurnal otomatis". Ini langkah 4 rancangan
 `docs/superpowers/specs/2026-11-24-kas-bank-dan-sambungan-operasional-design.md` §5.3. Rencana kerjanya

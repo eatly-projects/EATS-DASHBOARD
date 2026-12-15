@@ -22,7 +22,7 @@ test("daftar menu untuk matriks tidak memuat Pengaturan", async () => {
   const r = await api("GET", "/akses-grup/menu");
   assert.equal(r.status, 200);
   const kode = r.body.data.map((m) => m.kode);
-  assert.ok(kode.includes("perusahaan"));
+  assert.ok(kode.includes("penjualan"));
   assert.ok(!kode.includes("pengaturan"));
 });
 
@@ -31,13 +31,13 @@ test("membuat, mengubah, dan menghapus akses grup, semuanya tercatat di log", as
     nama: "UJI Keuangan",
     keterangan: "",
     anggota: [operator.id],
-    hak: { unggah_laporan: { buat: true } },
+    hak: { penerimaan_penjualan: { lihat: true } },
   });
   assert.equal(dibuat.status, 201);
   const id = dibuat.body.data.id;
 
   const satu = await api("GET", `/akses-grup/${id}`);
-  assert.deepEqual(satu.body.data.hak.unggah_laporan, { lihat: true, buat: true, ubah: false, hapus: false });
+  assert.deepEqual(satu.body.data.hak.penerimaan_penjualan, { lihat: true, buat: false, ubah: false, hapus: false });
   assert.deepEqual(satu.body.data.anggota.map((a) => a.id), [operator.id]);
 
   const kembar = await api("POST", "/akses-grup", { nama: "uji keuangan", keterangan: "", anggota: [], hak: {} });
@@ -47,7 +47,7 @@ test("membuat, mengubah, dan menghapus akses grup, semuanya tercatat di log", as
   assert.equal(masihDipakai.status, 409);
   assert.match(masihDipakai.body.error.message, /masih dipakai 1 pengguna/);
 
-  const diubah = await api("PUT", `/akses-grup/${id}`, { nama: "UJI Keuangan", keterangan: "", anggota: [], hak: { unggah_laporan: { buat: true } } });
+  const diubah = await api("PUT", `/akses-grup/${id}`, { nama: "UJI Keuangan", keterangan: "", anggota: [], hak: { penerimaan_penjualan: { lihat: true } } });
   assert.equal(diubah.status, 200);
   const { rows: op } = await kueri("select akses_grup_id from pengguna where id = $1", [operator.id]);
   assert.equal(op[0].akses_grup_id, null);
@@ -61,7 +61,7 @@ test("membuat, mengubah, dan menghapus akses grup, semuanya tercatat di log", as
   );
   assert.deepEqual(log.map((l) => l.tindakan), ["buat", "ubah", "hapus"]);
   assert.equal(log[0].sesudah["Nama grup"], "UJI Keuangan");
-  assert.equal(log[0].sesudah["Hak — Unggah Laporan"], "Lihat, Buat");
+  assert.equal(log[0].sesudah["Hak — Penerimaan Penjualan"], "Lihat");
 });
 
 test("Administrator tidak bisa dimasukkan ke akses grup", async () => {
@@ -71,9 +71,9 @@ test("Administrator tidak bisa dimasukkan ke akses grup", async () => {
 });
 
 test("aksi yang bukan milik menu ditolak", async () => {
-  const r = await api("POST", "/akses-grup", { nama: "UJI Salah", keterangan: "", anggota: [], hak: { log_aktivitas: { buat: true } } });
+  const r = await api("POST", "/akses-grup", { nama: "UJI Salah", keterangan: "", anggota: [], hak: { penerimaan_penjualan: { buat: true } } });
   assert.equal(r.status, 400);
-  assert.match(r.body.error.message, /Log Aktivitas hanya punya hak Lihat/);
+  assert.match(r.body.error.message, /Penerimaan Penjualan hanya punya hak Lihat/);
 });
 
 test("menu yang tidak dikenal ditolak", async () => {

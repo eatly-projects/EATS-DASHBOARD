@@ -22,6 +22,8 @@ export const MODUL = [
       { kode: "pengguna", nama: "Pengguna", jenis: "pengaturan", path: "/pengaturan/pengguna" },
       { kode: "penomoran", nama: "Penomoran", jenis: "pengaturan", path: "/pengaturan/penomoran" },
       { kode: "penyetuju_transaksi", nama: "Penyetuju Transaksi", jenis: "pengaturan", path: "/pengaturan/penyetuju-transaksi" },
+      // Akun, lini bisnis, dan rekening untuk jurnal otomatis dari aplikasi Operasional (spec §5.3).
+      { kode: "pemetaan_operasional", nama: "Pemetaan Operasional", jenis: "pengaturan", path: "/pengaturan/pemetaan-operasional" },
     ],
   },
   {
@@ -72,6 +74,17 @@ export const MODUL = [
         path: "/penjualan/umur-piutang",
         aksi: ["lihat"],
         keteranganAksi: { lihat: "Melihat piutang klien dari aplikasi Operasional" },
+      },
+      {
+        kode: "jurnal_otomatis",
+        nama: "Jurnal Otomatis",
+        jenis: "transaksi",
+        path: "/penjualan/jurnal-otomatis",
+        aksi: ["lihat", "ubah"],
+        keteranganAksi: {
+          lihat: "Melihat jurnal otomatis, pemberitahuan, dan pratinjau dari aplikasi Operasional",
+          ubah: "Menjalankan sinkron dan menandai pemberitahuan sudah dibaca",
+        },
       },
     ],
   },

@@ -9,6 +9,7 @@ import { cn } from "@/shared/lib/cn";
 import { useSesi } from "@/entities/sesi";
 import { useDaftarUnggahan } from "@/entities/unggahan";
 import { useJumlahPersetujuan } from "@/entities/persetujuan";
+import { usePemberitahuanOperasional } from "@/entities/jurnal-otomatis";
 import { menuDariPath, semuaMenu, useHak, useNavigasi } from "@/entities/navigasi";
 import { KODE_DASHBOARD, useTab } from "../model/useTab";
 import { LEBAR_SIDEBAR, useSidebar } from "../model/useSidebar";
@@ -65,7 +66,14 @@ export function AppShell() {
 
   const hakPersetujuan = useHak("persetujuan");
   const jumlahPersetujuan = useJumlahPersetujuan(hakPersetujuan.lihat).data?.menunggu_saya ?? 0;
-  const propsSidebar = { modul, kodeAktif, pengguna, lencana: { unggah_laporan: jumlahMenunggu, persetujuan: jumlahPersetujuan } };
+  const hakJurnalOtomatis = useHak("jurnal_otomatis");
+  const jumlahPemberitahuan = usePemberitahuanOperasional(hakJurnalOtomatis.lihat).data?.jumlah ?? 0;
+  const propsSidebar = {
+    modul,
+    kodeAktif,
+    pengguna,
+    lencana: { unggah_laporan: jumlahMenunggu, persetujuan: jumlahPersetujuan, jurnal_otomatis: jumlahPemberitahuan },
+  };
 
   return (
     // --lebar-sidebar dipakai bilah yang menempel di bawah layar (mis. bilah Setujui) supaya tidak tertutup sidebar.

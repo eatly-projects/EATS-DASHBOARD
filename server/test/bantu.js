@@ -43,6 +43,14 @@ export async function bersihkanDataUji() {
   // Buku Besar (Tahap 1): jurnal dulu (barisnya ikut terhapus), lalu akun anak → induk, lalu departemen.
   const akunUji = "select id from akun where kode like 'UJI%'";
   // Rekening utama yang tertinggal di akun uji (tes gagal di tengah) dikembalikan ke 110102 Bank.
+  // Pemetaan Operasional yang tertinggal di akun uji dikembalikan ke akun bawaannya (migrasi 007).
+  await kueri(
+    `update pemetaan_operasional p set akun_id = (select id from akun where kode = d.kode)
+       from (values ('piutang', '110201'), ('penjualan', '400001'), ('diskon', '400004'), ('ongkir', '400005'),
+                    ('lainnya', '700002'), ('retur', '400003'), ('kas_tunai', '110101')) as d (kunci, kode)
+      where p.kunci = d.kunci and p.akun_id in (${akunUji})`,
+  );
+  await kueri(`update rekening_operasional set akun_id = null where akun_id in (${akunUji})`);
   await kueri(`update perusahaan set akun_rekening_utama_id = (select id from akun where kode = '110102') where akun_rekening_utama_id in (${akunUji})`);
   await kueri(
     `delete from jurnal

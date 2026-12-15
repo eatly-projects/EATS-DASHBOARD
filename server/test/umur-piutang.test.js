@@ -245,7 +245,7 @@ describe("GET /api/umur-piutang", () => {
     const r = await api("/navigasi");
     const penjualan = r.body.data.modul.find((m) => m.kode === "penjualan");
     assert.ok(penjualan, "modul penjualan belum ada");
-    assert.deepEqual(penjualan.menu.map((m) => m.kode), ["umur_piutang"]);
+    assert.deepEqual(penjualan.menu.map((m) => m.kode), ["umur_piutang", "jurnal_otomatis"]);
     assert.equal(penjualan.menu[0].path, "/penjualan/umur-piutang");
   });
 });

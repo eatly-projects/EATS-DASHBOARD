@@ -24,6 +24,8 @@ import { PembayaranPage } from "@/pages/pembayaran/PembayaranPage";
 import { TransferBankPage } from "@/pages/transfer-bank/TransferBankPage";
 import { HistoriBankPage } from "@/pages/histori-bank/HistoriBankPage";
 import { UmurPiutangPage } from "@/pages/umur-piutang/UmurPiutangPage";
+import { PemetaanOperasionalPage } from "@/pages/pemetaan-operasional/PemetaanOperasionalPage";
+import { JurnalOtomatisPage } from "@/pages/jurnal-otomatis/JurnalOtomatisPage";
 import { TidakDitemukanPage } from "@/pages/tidak-ditemukan/TidakDitemukanPage";
 import { PerluHak } from "./ProtectedRoute";
 
@@ -37,6 +39,7 @@ export const RUTE_TAB = (
     <Route path="/perusahaan/log-aktivitas" element={<PerluHak menu="log_aktivitas"><LogAktivitasPage /></PerluHak>} />
     <Route path="/perusahaan/departemen" element={<PerluHak menu="departemen"><DepartemenPage /></PerluHak>} />
     <Route path="/perusahaan/persetujuan" element={<PerluHak menu="persetujuan"><PersetujuanPage /></PerluHak>} />
+    <Route path="/pengaturan/pemetaan-operasional" element={<PerluHak menu="pemetaan_operasional"><PemetaanOperasionalPage /></PerluHak>} />
     <Route path="/pengaturan/penyetuju-transaksi" element={<PerluHak menu="penyetuju_transaksi"><PenyetujuTransaksiPage /></PerluHak>} />
     <Route path="/buku-besar/akun" element={<PerluHak menu="akun_perkiraan"><AkunPerkiraanPage /></PerluHak>} />
     <Route path="/buku-besar/jurnal-umum" element={<PerluHak menu="jurnal_umum"><JurnalUmumPage /></PerluHak>} />
@@ -47,6 +50,7 @@ export const RUTE_TAB = (
     <Route path="/kas-bank/transfer-bank" element={<PerluHak menu="transfer_bank"><TransferBankPage /></PerluHak>} />
     <Route path="/kas-bank/histori-bank" element={<PerluHak menu="histori_bank"><HistoriBankPage /></PerluHak>} />
     <Route path="/penjualan/umur-piutang" element={<PerluHak menu="umur_piutang"><UmurPiutangPage /></PerluHak>} />
+    <Route path="/penjualan/jurnal-otomatis" element={<PerluHak menu="jurnal_otomatis"><JurnalOtomatisPage /></PerluHak>} />
     <Route path="/laporan/keuangan" element={<PerluHak menu="laporan_keuangan"><LaporanKeuanganPage /></PerluHak>} />
     <Route path="/laporan/unggah" element={<PerluHak menu="unggah_laporan"><UnggahPage /></PerluHak>} />
     <Route path="/laporan/unggah/:id" element={<PerluHak menu="unggah_laporan"><CekUnggahanPage /></PerluHak>} />

@@ -2,6 +2,85 @@
 
 > Catatan kronologis. Yang terbaru di atas.
 
+## 2026-11-30 — Tahap 4: jurnal otomatis dari Operasional (belum di-commit, menunggu izin)
+
+Permintaan Lutfi lewat sesi asisten: "EATS lanjut jurnal otomatis". Ini langkah 4 rancangan
+`docs/superpowers/specs/2026-11-24-kas-bank-dan-sambungan-operasional-design.md` §5.3. Rencana kerjanya
+`docs/superpowers/plans/2026-11-30-tahap-4-jurnal-otomatis.md` (cara Native), di branch `tahap-4-jurnal-otomatis`.
+
+- **Jurnal otomatis** (menu baru Penjualan › Jurnal Otomatis, hak lihat/ubah lewat Akses Grup):
+  - Backend membaca `GET /api/eaats/kejadian` sejak awal buku (1 Januari 2027), dipotong per 366 hari, tanpa data cadangan.
+  - Satu jurnal per kejadian, tipe `operasional`, nomor dari Operasional:
+    - tagihan CO/invoice PO;
+    - retur;
+    - pembayaran yang dikonfirmasi;
+    - pengembalian uang;
+    - pindah dokumen (satu jurnal per pasangan, Piutang ke Piutang);
+    - pembayaran invoice tanpa CO (§100, uang masuk + Penjualan, tanpa lini bisnis).
+  - Tagihan dokumen 2026 tidak dijurnal; pembayaran, retur, dan pengembaliannya di 2027 tetap dijurnal. Kejadian
+    bernilai nol dilewati.
+  - Setiap bulan dihitung ulang dari data lengkap lalu dibandingkan dengan yang tersimpan. Hanya bulan yang berbeda yang
+    dihapus lalu ditulis ulang, dalam satu transaksi. Bulan terkunci ikut ditulis ulang.
+  - Setiap bulan yang ditulis ulang masuk Log Aktivitas (angka sebelum dan sesudah per dokumen).
+  - Bulan terkunci yang angkanya berubah memunculkan pemberitahuan: pita di Dashboard dan lencana di sidebar, sampai
+    ditandai sudah dibaca. Ganti nama customer atau alamat saja tidak memunculkan pemberitahuan.
+  - Sinkron berhenti dan jurnal lama dibiarkan kalau: cek Operasional gagal, akun/rekening pemetaan belum diatur atau
+    tidak bisa dipakai, atau Operasional tidak terhubung. Hanya satu sinkron boleh berjalan (yang macet > 15 menit
+    diambil alih).
+  - Cek silang per dokumen (tagihan − retur − (bayar − kembali) vs sisa piutang Operasional) untuk dokumen 2027 ke atas,
+    dan peringatan untuk dokumen batal yang masih ada uang kliennya.
+  - Tombol "Sinkronkan sekarang" dan sinkron setiap malam lewat Vercel Cron (01.00 WIB, `GET /api/jurnal-otomatis/malam`
+    dengan env `CRON_SECRET`).
+  - Jurnal otomatis tidak bisa diubah atau dihapus di EATS; rinciannya menampilkan "Data ini hanya bisa diubah di
+    aplikasi Operasional" dan tombol ke dokumennya.
+- **Pratinjau 1 November–31 Desember 2026** (bagian di halaman yang sama): hitungan yang sama seakan buku mulai
+  1 November, per bulan dan per lini bisnis, cocok per dokumen, dan daftar jurnalnya. Tidak disimpan ke Buku Besar.
+- **Pengaturan › Pemetaan Operasional** (khusus Administrator): 7 akun (bawaan 110201, 400001, 400004, 400005,
+  700002, 400003, 110101), lini bisnis per segmen, dan akun Kas & Bank per rekening Operasional (pasangan langsung,
+  atau otomatis dari nama bank + 4 angka terakhir). Ada peringatan bahwa bulan terkunci ikut ditulis ulang.
+- **Migrasi `007_jurnal_otomatis.sql` dan `008_invoice_tanpa_co.sql`:** terpasang di `finance_uji` saja. Isinya tipe
+  jurnal `operasional`, kolom asal kejadian, akun baru 400005 Pendapatan Ongkir, dan tabel pemetaan, rekening,
+  catatan sinkron, serta pemberitahuan. **Belum dipasang di `finance`** (menunggu izin Lutfi).
+
+**Diverifikasi:**
+- `npm run uji`: 257 tes lulus (sebelumnya 177). Semua memakai server tiruan Operasional.
+- Build client berhasil.
+- Browser lokal (tiruan 4921, server 4910, client 5178, akun uji sekali pakai yang sudah dihapus): status sinkron,
+  daftar dan rincian jurnal, pemberitahuan, pratinjau dan saringan lini bisnis, simpan pemetaan dengan toast, lencana
+  sidebar, dan pita Dashboard. 390 dan 820 px tidak melebar (diukur di dalam iframe), tanpa galat konsol. Data uji
+  di `finance_uji` sudah dibersihkan.
+- Tinjauan akhir oleh pemeriksa terpisah: tidak ada temuan kritis. Yang diperbaiki, masing-masing dengan tes yang gagal
+  dulu:
+  - retur bernilai Rp 0 sempat membuat setiap sinkron gagal;
+  - ganti nama customer/alamat sempat dianggap perubahan angka di bulan terkunci;
+  - akun pemetaan yang tipenya diganti tidak diperiksa ulang.
+  Kata-kata pita Dashboard juga dibetulkan (menghitung pemberitahuan, bukan bulan).
+- Bug yang ditemukan tes saat membangun: pembayaran yang pindah bulan membuat sinkron gagal; sekarang semua bulan yang
+  berubah dihapus dulu baru ditulis.
+
+**Belum diverifikasi:** data Operasional sungguhan (sinkron baru membukukan mulai 1 Januari 2027; pratinjau bisa dicek
+Lutfi atau Bu Inge setelah rilis) dan HP sungguhan.
+
+**Menunggu keputusan Lutfi:**
+- Ganti pemetaan akun ikut menulis ulang bulan yang sudah dikunci (sekarang: ya, dengan peringatan, Log Aktivitas, dan
+  pemberitahuan). Alternatifnya: bulan terkunci tetap memakai akun lama.
+- Pemetaan bawaan segmen `retail` (reseller dan toko offline di Operasional) ke departemen "Retail" yang keterangannya
+  marketplace. Perlu dipisah atau tidak (tanya Bu Inge).
+
+**Kekurangan kecil yang ditunda:**
+- Menghapus akun atau departemen yang dipakai pemetaan menjawab galat server umum, bukan pesan biasa.
+- Beberapa pemberitahuan untuk bulan yang sama tidak digabung.
+- Satu kejadian rusak dari Operasional menghentikan sinkron/pratinjau tanpa menyebut kejadian mana.
+- Skala: dua perintah database per jurnal, batas waktu perintah 25 detik saat commit besar, dan batas 20 detik untuk
+  `/kejadian`. Perlu disiapkan sebelum data membesar.
+- `/malam` menjawab 200 walau sinkron gagal; spasi di ujung `CRON_SECRET` di Vercel membuat sinkron malam ditolak.
+- Masalah "rekening utama belum diatur" menunjuk ke Pemetaan, padahal diatur di Preferensi.
+- Id jurnal otomatis berganti setiap bulan ditulis ulang; pencocokan mutasi di langkah 2 harus memakai jenis + id
+  kejadian.
+- Layar: galat memuat pemberitahuan didiamkan, akun/departemen nonaktif yang dipetakan tampil kosong, dan waktu sinkron
+  berhasil terakhir belum ditampilkan.
+- Pencocokan mutasi bank dengan pembayaran Operasional ditunda ke langkah 2 (Rekening Koran belum ada).
+
 ## 2026-11-25 — Tahap 3a: penghubung Operasional dan Umur Piutang (di-push ke `main`)
 
 Permintaan Lutfi lewat sesi Operasional: "tolong konsultasikan dan langsung kerjakan saja". Ini langkah 3 rancangan

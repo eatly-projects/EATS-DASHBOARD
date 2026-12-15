@@ -27,6 +27,7 @@ export const NAMA_TIPE_JURNAL = {
   penerimaan: "Penerimaan",
   pembayaran: "Pembayaran",
   transfer_bank: "Transfer Bank",
+  operasional: "Jurnal Otomatis",
 };
 export const NAMA_STATUS = { disetujui: "Disetujui", diajukan: "Menunggu persetujuan", ditolak: "Ditolak" };
 const TIPE_BEBAN = ["beban", "beban_lainnya", "beban_pokok_penjualan"];

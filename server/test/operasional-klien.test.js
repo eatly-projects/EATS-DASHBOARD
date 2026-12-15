@@ -4,7 +4,7 @@ import test, { after, before } from "node:test";
 import assert from "node:assert/strict";
 import { kueri } from "../src/shared/db/pool.js";
 import { pastikanSkemaUji, selesai } from "./bantu.js";
-import { contohPiutang, mulaiTiruan } from "./operasional-tiruan.js";
+import { contohKejadian, contohPiutang, mulaiTiruan } from "./operasional-tiruan.js";
 import { ambilOperasional } from "../src/features/operasional/operasional.klien.js";
 
 const ENV_ASLI = { url: process.env.OPERASIONAL_API_URL, kunci: process.env.OPERASIONAL_API_KEY };
@@ -160,6 +160,52 @@ test("200 berisi HTML atau tanpa baris → dianggap tidak terhubung dan tidak me
     assert.equal(rusak.basi, true);
   });
   assert.equal((await isiCadangan()).generated_at, "2026-11-25T06:00:00.000Z");
+});
+
+// ── /kejadian (kontrak bagian 9): rentang lewat query, tanpa cadangan ─────────
+test("kejadian mengirim dari dan sampai sebagai query", async () => {
+  await pakaiTiruan({}, async (t) => {
+    arahkan(t.url);
+    const r = await ambilOperasional("kejadian", { query: { dari: "2027-01-01", sampai: "2027-01-31" }, cadangan: false });
+    assert.deepEqual(t.permintaan.at(-1), { jalur: "/api/eaats/kejadian", query: { dari: "2027-01-01", sampai: "2027-01-31" } });
+    assert.ok(r.data.tagihan.length > 0);
+    assert.ok(r.data.tagihan.every((x) => x.tanggal >= "2027-01-01" && x.tanggal <= "2027-01-31"));
+    assert.equal(r.basi, false);
+  });
+});
+
+test("kejadian tanpa cadangan: tidak terhubung → 502 OPERASIONAL_TIDAK_TERHUBUNG", async () => {
+  await kueri(
+    "insert into operasional_cadangan (kunci, isi) values ('kejadian', $1) on conflict (kunci) do update set isi = excluded.isi",
+    [contohKejadian()],
+  );
+  try {
+    const t = await mulaiTiruan();
+    await t.tutup();
+    arahkan(t.url);
+    const e = await galatDari(ambilOperasional("kejadian", { query: { dari: "2027-01-01", sampai: "2027-01-31" }, cadangan: false }));
+    assert.equal(e.status, 502);
+    assert.equal(e.code, "OPERASIONAL_TIDAK_TERHUBUNG");
+  } finally {
+    await kueri("delete from operasional_cadangan where kunci = 'kejadian'");
+  }
+});
+
+test("kejadian berisi bentuk piutang dianggap tidak terhubung", async () => {
+  await pakaiTiruan({}, async (t) => {
+    t.ubah({ kejadian: contohPiutang() });
+    arahkan(t.url);
+    const e = await galatDari(ambilOperasional("kejadian", { query: { dari: "2027-01-01", sampai: "2027-01-31" }, cadangan: false }));
+    assert.equal(e.code, "OPERASIONAL_TIDAK_TERHUBUNG");
+  });
+});
+
+test("kejadian dengan cek gagal → cekGagal berisi namanya", async () => {
+  await pakaiTiruan({ kejadian: contohKejadian({ cek: [{ nama: "pindah dokumen", ok: false }] }) }, async (t) => {
+    arahkan(t.url);
+    const r = await ambilOperasional("kejadian", { query: { dari: "2027-01-01", sampai: "2027-02-28" }, cadangan: false });
+    assert.deepEqual(r.cekGagal, ["pindah dokumen"]);
+  });
 });
 
 test("cek gagal → cekGagal berisi namanya dan cadangan tidak ditimpa", async () => {

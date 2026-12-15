@@ -18,6 +18,7 @@ import { BagianTren } from "./ui/BagianTren";
 import { BagianBiaya } from "./ui/BagianBiaya";
 import { BagianRincian } from "./ui/BagianRincian";
 import { RingkasanKasBank } from "@/widgets/kas-bank/ui/RingkasanKasBank";
+import { usePemberitahuanOperasional } from "@/entities/jurnal-otomatis";
 
 function KerangkaMemuat() {
   return (
@@ -89,9 +90,29 @@ function AsalData({ asal, unitKode, periode, unitPerKode, gabunganUnitAda, semua
   );
 }
 
+/** Pita pemberitahuan (spec §5.3): bulan terkunci yang jurnal otomatisnya ditulis ulang, sampai ditandai dibaca. */
+function PitaJurnalOtomatis() {
+  const lihat = useHak("jurnal_otomatis").lihat;
+  const jumlah = usePemberitahuanOperasional(lihat).data?.jumlah ?? 0;
+  if (!lihat || !jumlah) return null;
+  return (
+    <div role="status" className="flex flex-col gap-3 rounded-2xl border border-[hsl(var(--warning))]/50 bg-[hsl(var(--warning))]/10 p-4 text-sm sm:flex-row sm:items-center sm:justify-between">
+      <p className="flex items-start gap-2 font-medium text-foreground">
+        <Info className="mt-0.5 h-4 w-4 shrink-0 text-[hsl(var(--warning))]" aria-hidden />
+        Ada {jumlah} pemberitahuan: jurnal otomatis di bulan yang sudah dikunci ditulis ulang karena data di aplikasi Operasional atau
+        Pemetaan Operasional berubah.
+      </p>
+      <Button asChild variant="outline" size="sm" className="self-start hover:bg-muted hover:text-foreground sm:self-auto">
+        <Link to="/penjualan/jurnal-otomatis">Lihat selisihnya</Link>
+      </Button>
+    </div>
+  );
+}
+
 export function RingkasanPage() {
   return (
     <div className="space-y-8">
+      <PitaJurnalOtomatis />
       <RingkasanKasBank />
       <RingkasanLabaRugi />
     </div>

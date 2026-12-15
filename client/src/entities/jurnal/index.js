@@ -17,6 +17,7 @@ export const NAMA_TIPE = {
   penerimaan: "Penerimaan",
   pembayaran: "Pembayaran",
   transfer_bank: "Transfer Bank",
+  operasional: "Jurnal Otomatis",
 };
 /** Alamat menu tiap tipe, untuk tautan ke dokumen asal (Histori Bank). Saldo Awal tidak bertautan. */
 export const ALAMAT_MENU = {
@@ -25,6 +26,7 @@ export const ALAMAT_MENU = {
   penerimaan: "/kas-bank/penerimaan",
   pembayaran: "/kas-bank/pembayaran",
   transfer_bank: "/kas-bank/transfer-bank",
+  operasional: "/penjualan/jurnal-otomatis",
 };
 export const NAMA_STATUS = { disetujui: "Disetujui", diajukan: "Menunggu persetujuan", ditolak: "Ditolak" };
 

@@ -24,6 +24,8 @@ import { ambilOperasional } from "../operasional/operasional.klien.js";
 import { bacaKejadian, gabungPotongan } from "./kejadian.baca.js";
 import { catatRekeningTerlihat, muatPemetaan } from "./pemetaan.service.js";
 import { cekDokumen, susunJurnalOtomatis } from "./susun.js";
+import { bacaPembelian } from "../pembelian/pembelian.baca.js";
+import { adaPembelian, hitungPembelian } from "../pembelian/pembelian.jurnal.js";
 
 export const NAMA_JENIS = {
   tagihan: "Penjualan",
@@ -32,6 +34,14 @@ export const NAMA_JENIS = {
   pengembalian: "Pengembalian uang",
   pindah_dokumen: "Pindah uang",
   invoice_tanpa_co: "Penjualan tanpa CO",
+  penerimaan_barang: "Barang diterima",
+  belanja_tunai: "Belanja tunai",
+  invoice_supplier: "Invoice supplier",
+  koreksi_invoice_supplier: "Koreksi invoice supplier",
+  pembayaran_supplier: "Bayar supplier",
+  retur_pembelian: "Retur pembelian",
+  pengembalian_supplier: "Uang kembali dari supplier",
+  hpp_bulanan: "HPP bulanan",
 };
 const PELAKU_MALAM = { pengguna: { id: null, nama: "Sinkron otomatis setiap malam", email: "" }, ip: "" };
 const HARI = 24 * 60 * 60 * 1000;
@@ -83,14 +93,38 @@ export async function ambilKejadianRentang(dari, sampai) {
   return { data: gabungPotongan(potongan), cekGagal: [...cekGagal] };
 }
 
+/**
+ * Kejadian untuk membukukan [mulai, sampai]: seperti ambilKejadianRentang, ditambah data PEMBELIAN 366 hari
+ * sebelum `mulai`. Operasional menyaring invoice supplier menurut tanggal barang diterima, jadi invoice
+ * bertanggal di dalam buku untuk barang yang diterima sebelum buku dimulai hanya ada di rentang sebelumnya;
+ * begitu juga stok opname akhir bulan sebelum buku (untuk HPP bulan pertama). Penjualan sebelum `mulai`
+ * tidak diambil. Rentang utama dipanggil paling akhir.
+ */
+export async function ambilKejadianBuku(mulai, sampai) {
+  const sebelum = await ambilKejadianRentang(tambahHari(mulai, -366), tambahHari(mulai, -1));
+  const utama = await ambilKejadianRentang(mulai, sampai);
+  const lalu = { generated_at: utama.data.generated_at, ...Object.fromEntries(DAFTAR_PEMBELIAN_LALU.map((k) => [k, sebelum.data[k]]).filter(([, v]) => Array.isArray(v))) };
+  return { data: gabungPotongan([utama.data, lalu]), cekGagal: [...new Set([...sebelum.cekGagal, ...utama.cekGagal])] };
+}
+const DAFTAR_PEMBELIAN_LALU = ["penerimaan_barang", "invoice_supplier", "koreksi_invoice_supplier", "retur_pembelian", "nilai_persediaan", "cek_invoice_supplier"];
+
 /** Baca → catat rekening yang terlihat → muat pemetaan → susun → cek per dokumen. Dipakai sinkron dan pratinjau. */
 export async function hitungJurnal(data, mulaiBuku) {
   const k = bacaKejadian(data);
-  await catatRekeningTerlihat(pool, k.rekening);
+  const pb = adaPembelian(data) ? bacaPembelian(data) : null;
+  await catatRekeningTerlihat(pool, new Map([...k.rekening, ...(pb?.rekening ?? [])]));
   const pemetaan = await muatPemetaan();
   const hasil = susunJurnalOtomatis(k, { mulaiBuku, pemetaan });
-  const peringatan = [...hasil.peringatan, ...cekDokumen(hasil.jurnal, k, { mulaiBuku, akunPiutang: pemetaan.akun.piutang })];
-  return { k, pemetaan, jurnal: hasil.jurnal, masalah: hasil.masalah, peringatan };
+  const beli = hitungPembelian(data, { mulaiBuku, pemetaan });
+  const peringatan = [...hasil.peringatan, ...cekDokumen(hasil.jurnal, k, { mulaiBuku, akunPiutang: pemetaan.akun.piutang }), ...beli.peringatan];
+  return {
+    k,
+    pemetaan,
+    jurnal: [...hasil.jurnal, ...beli.jurnal],
+    masalah: [...hasil.masalah, ...beli.masalah.filter((m) => !hasil.masalah.includes(m))],
+    peringatan,
+    pembelian: beli,
+  };
 }
 
 const kelompokBulan = (jurnal) => {
@@ -250,7 +284,7 @@ async function jalankan(id, pelaku, hariIni) {
     return hasilKosong("belum_mulai", `Buku EATS dimulai ${tanggalPanjang(mulai)}. Sebelum itu sinkron belum membukukan apa pun.`);
   }
 
-  const { data, cekGagal } = await ambilKejadianRentang(mulai, hariIni);
+  const { data, cekGagal } = await ambilKejadianBuku(mulai, hariIni);
   if (cekGagal.length) {
     return hasilKosong("gagal", `Cek dari Operasional tidak lolos: ${cekGagal.join(", ")}. Laporkan ke Lutfi.`, { generated_at: data.generated_at });
   }

@@ -9,6 +9,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/shared/ui/collapsible";
 import { tanggal, tanggalJam } from "@/shared/lib/format";
 import { cn } from "@/shared/lib/cn";
+import { formatRupiah } from "@/shared/lib/uang";
 import { NAMA_JENIS, usePratinjau } from "@/entities/jurnal-otomatis";
 import { DaftarPeringatan, KotakMasalah, TombolOperasional, uangAtauStrip } from "./bersama";
 
@@ -159,6 +160,14 @@ export function Pratinjau() {
             <p className="text-sm text-foreground">
               Cocok per dokumen: {q.data.dokumen.cocok} dari {q.data.dokumen.diperiksa} dokumen.
             </p>
+            {q.data.pembelian && (
+              <p className="text-sm text-foreground">
+                Pembelian: cocok {q.data.pembelian.invoice_dicek - q.data.pembelian.invoice_beda} dari {q.data.pembelian.invoice_dicek} invoice supplier dan{" "}
+                {q.data.pembelian.penerimaan_dicek - q.data.pembelian.penerimaan_beda} dari {q.data.pembelian.penerimaan_dicek} penerimaan barang. Barang diterima
+                belum ditagih menurut EATS {formatRupiah(q.data.pembelian.belum_ditagih_eats)}, menurut Operasional{" "}
+                {formatRupiah(q.data.pembelian.belum_ditagih_operasional)}.
+              </p>
+            )}
             <DaftarPeringatan
               peringatan={q.data.peringatan}
               keterangan="Dokumen yang dibayar sesudah 31 Desember 2026 wajar terlihat beda di sini, karena pembayarannya di luar rentang pratinjau."

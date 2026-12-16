@@ -15,6 +15,7 @@ import { ambilOperasional } from "../operasional/operasional.klien.js";
 import { ambilKejadianRentang } from "../jurnal-otomatis/sinkron.service.js";
 import { bacaHutang, bacaPembelian } from "./pembelian.baca.js";
 import { susunBelumDitagih, susunHutangLayar, susunPembayaranRetur, susunPenerimaanLayar } from "./pembelian.layar.js";
+import { cekPembelianBuku } from "./pembelian.cek.service.js";
 
 export const pembelianRouter = Router();
 pembelianRouter.use(wajibMasuk);
@@ -48,6 +49,10 @@ pembelianRouter.get("/belum-ditagih", wajibHak("belum_ditagih", "lihat"), async 
   if (!p) return kirim(res, { diperbarui: data.generated_at, hari_ini: hariIni, cek_gagal: cekGagal, baris: [], per_supplier: [], total: null });
   kirim(res, { diperbarui: data.generated_at, cek_gagal: [], ...susunBelumDitagih(p, { hariIni }) });
 });
+
+pembelianRouter.get("/cek", wajibHak("cek_pembelian", "lihat"), async (req, res) =>
+  kirim(res, await cekPembelianBuku({ per: req.query.per ? String(req.query.per) : null })),
+);
 
 pembelianRouter.get("/pembayaran-retur", wajibHak("pembayaran_retur_pembelian", "lihat"), async (req, res) => {
   const r = bacaRentang(req.query);

@@ -32,6 +32,7 @@ import { UmurHutangPage } from "@/pages/pembelian/UmurHutangPage";
 import { PenerimaanBarangPage } from "@/pages/pembelian/PenerimaanBarangPage";
 import { BelumDitagihPage } from "@/pages/pembelian/BelumDitagihPage";
 import { PembayaranReturPage } from "@/pages/pembelian/PembayaranReturPage";
+import { CekPembelianPage } from "@/pages/pembelian/CekPembelianPage";
 import { TidakDitemukanPage } from "@/pages/tidak-ditemukan/TidakDitemukanPage";
 import { PerluHak } from "./ProtectedRoute";
 
@@ -63,6 +64,7 @@ export const RUTE_TAB = (
     <Route path="/pembelian/penerimaan-barang" element={<PerluHak menu="penerimaan_barang"><PenerimaanBarangPage /></PerluHak>} />
     <Route path="/pembelian/belum-ditagih" element={<PerluHak menu="belum_ditagih"><BelumDitagihPage /></PerluHak>} />
     <Route path="/pembelian/pembayaran-retur" element={<PerluHak menu="pembayaran_retur_pembelian"><PembayaranReturPage /></PerluHak>} />
+    <Route path="/pembelian/cek" element={<PerluHak menu="cek_pembelian"><CekPembelianPage /></PerluHak>} />
     <Route path="/laporan/keuangan" element={<PerluHak menu="laporan_keuangan"><LaporanKeuanganPage /></PerluHak>} />
     <Route path="/laporan/unggah" element={<PerluHak menu="unggah_laporan"><UnggahPage /></PerluHak>} />
     <Route path="/laporan/unggah/:id" element={<PerluHak menu="unggah_laporan"><CekUnggahanPage /></PerluHak>} />

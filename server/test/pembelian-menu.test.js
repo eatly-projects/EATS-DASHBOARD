@@ -83,6 +83,13 @@ test("Barang Diterima Belum Ditagih: 366 hari terakhir", async () => {
   for (const b of r.body.data.baris) assert.ok([P.P5, P.P8].includes(b.id));
 });
 
+test("Cek Pembelian sebelum buku dimulai: hanya keterangan", async () => {
+  const r = await api("/pembelian/cek?per=2026-11-30");
+  assert.equal(r.status, 200);
+  assert.ok(["belum_mulai", "belum_aktif"].includes(r.body.data.keadaan), r.body.data.keadaan);
+  assert.equal((await api("/pembelian/cek?per=2099-01-01")).status, 400);
+});
+
 test("hak menu: Operator tanpa hak 403, dengan hak Lihat 200", async () => {
   const { rows: g } = await kueri("insert into akses_grup (nama) values ('UJI Pembelian') returning id");
   await kueri("insert into akses_grup_hak (grup_id, menu_kode, lihat) values ($1, 'umur_hutang', true)", [g[0].id]);

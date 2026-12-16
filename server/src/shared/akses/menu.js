@@ -115,6 +115,7 @@ export const MODUL = [
         "/pembelian/pembayaran-retur",
         "Melihat pembayaran ke supplier, retur pembelian, uang kembali dari supplier, dan koreksi invoice",
       ),
+      menuBaca("cek_pembelian", "Cek Pembelian", "/pembelian/cek", "Melihat kecocokan hutang supplier di Buku Besar EATS dengan aplikasi Operasional"),
     ],
   },
   {

@@ -27,11 +27,11 @@ function sen(v) {
 
 const umurKosong = () => Object.fromEntries(KELOMPOK_UMUR.map((k) => [k, 0n]));
 const teksUmur = (u) => Object.fromEntries(KELOMPOK_UMUR.map((k) => [k, dariSen(u[k])]));
-const tautanAman = (url) => (typeof url === "string" && url.startsWith("https://") ? url : null);
+export const tautanAman = (url) => (typeof url === "string" && url.startsWith("https://") ? url : null);
 
 const teks = (v) => typeof v === "string" && v.length > 0;
 
-function bacaDokumen(b) {
+export function bacaDokumen(b) {
   if (!b || typeof b !== "object" || !teks(b.tanggal_dokumen) || !teks(b.nomor_dokumen) || !teks(b.jenis_dokumen)) {
     throw tidakDikenali();
   }

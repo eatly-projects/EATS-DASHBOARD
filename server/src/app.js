@@ -27,6 +27,7 @@ import { penyetujuRouter } from "./features/persetujuan/penyetuju.routes.js";
 import { persetujuanRouter } from "./features/persetujuan/persetujuan.routes.js";
 import { laporanKeuanganRouter } from "./features/laporan-keuangan/laporan-keuangan.routes.js";
 import { umurPiutangRouter } from "./features/umur-piutang/umur-piutang.routes.js";
+import { penerimaanPenjualanRouter } from "./features/penerimaan-penjualan/penerimaan-penjualan.routes.js";
 import { pemetaanOperasionalRouter } from "./features/jurnal-otomatis/pemetaan.routes.js";
 import { jurnalOtomatisRouter } from "./features/jurnal-otomatis/jurnal-otomatis.routes.js";
 
@@ -79,6 +80,7 @@ export function buatAplikasi() {
   api.use("/persetujuan", persetujuanRouter);
   api.use("/laporan-keuangan", laporanKeuanganRouter);
   api.use("/umur-piutang", umurPiutangRouter);
+  api.use("/penerimaan-penjualan", penerimaanPenjualanRouter);
   api.use("/pemetaan-operasional", pemetaanOperasionalRouter);
   api.use("/jurnal-otomatis", jurnalOtomatisRouter);
 

@@ -68,6 +68,14 @@ export const MODUL = [
     nama: "Penjualan",
     menu: [
       {
+        kode: "penerimaan_penjualan",
+        nama: "Penerimaan Penjualan",
+        jenis: "laporan",
+        path: "/penjualan/penerimaan-penjualan",
+        aksi: ["lihat"],
+        keteranganAksi: { lihat: "Melihat invoice klien dan pembayarannya dari aplikasi Operasional" },
+      },
+      {
         kode: "umur_piutang",
         nama: "Umur Piutang",
         jenis: "laporan",
@@ -110,6 +118,33 @@ export const MODUL = [
   },
 ];
 
+/**
+ * Menu yang disembunyikan sementara (permintaan Lutfi dan Finance, 3 Desember 2026: fitur dibahas satu per
+ * satu). Menu ini tidak tampil di aplikasi dan di matriks Akses Grup, tetapi kode, data, dan hak aksesnya
+ * tetap ada. Untuk memunculkan lagi sebuah menu, hapus kodenya dari daftar ini.
+ * Yang tetap tampil: modul Pengaturan (khusus Administrator, termasuk Pemetaan Operasional),
+ * Penjualan › Penerimaan Penjualan, dan Penjualan › Jurnal Otomatis (tahap 4: pratinjau November–Desember 2026
+ * untuk uji coba Desember, sinkron mulai 1 Januari 2027). Untuk menyembunyikan Jurnal Otomatis juga, tambahkan
+ * "jurnal_otomatis" ke daftar ini.
+ */
+export const MENU_TERSEMBUNYI = new Set([
+  "departemen",
+  "persetujuan",
+  "log_aktivitas",
+  "akun_perkiraan",
+  "jurnal_umum",
+  "pencatatan_beban",
+  "histori_akun",
+  "penerimaan",
+  "pembayaran",
+  "transfer_bank",
+  "histori_bank",
+  "umur_piutang",
+  "ringkasan_laba_rugi",
+  "laporan_keuangan",
+  "unggah_laporan",
+]);
+
 /** Aksi yang dimiliki sebuah menu. Menu tanpa daftar aksi memakai keempatnya. */
 export const aksiMenu = (menu) => menu.aksi ?? SEMUA_AKSI;
 
@@ -119,11 +154,18 @@ export const cariMenu = (kode) => PETA.get(kode);
 
 export const semuaMenu = () => [...PETA.values()];
 
-/** Modul dan menu yang hak aksesnya bisa diatur lewat Akses Grup (bukan khusus Administrator). */
-export function menuMatriks() {
-  return MODUL.filter((m) => !m.khususAdministrator).map((m) => ({
-    kode: m.kode,
-    nama: m.nama,
-    menu: m.menu.map((menu) => ({ kode: menu.kode, nama: menu.nama, aksi: aksiMenu(menu), keteranganAksi: menu.keteranganAksi ?? {} })),
-  }));
+/**
+ * Modul dan menu yang hak aksesnya bisa diatur lewat Akses Grup (bukan khusus Administrator, tidak
+ * tersembunyi). Modul tanpa menu dibuang.
+ */
+export function menuMatriks(tersembunyi = MENU_TERSEMBUNYI) {
+  return MODUL.filter((m) => !m.khususAdministrator)
+    .map((m) => ({
+      kode: m.kode,
+      nama: m.nama,
+      menu: m.menu
+        .filter((menu) => !tersembunyi.has(menu.kode))
+        .map((menu) => ({ kode: menu.kode, nama: menu.nama, aksi: aksiMenu(menu), keteranganAksi: menu.keteranganAksi ?? {} })),
+    }))
+    .filter((m) => m.menu.length > 0);
 }

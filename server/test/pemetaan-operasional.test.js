@@ -51,11 +51,17 @@ after(async () => {
 
 const api = (method, jalur, body, cookie = cookieAdmin) => panggil(app.url, cookie, method, jalur, body);
 
-test("GET bawaan berisi tujuh akun dan empat lini bisnis", async () => {
+test("GET bawaan berisi tujuh akun penjualan, sembilan akun pembelian, dan empat lini bisnis", async () => {
   const r = await api("GET", "/pemetaan-operasional");
   assert.equal(r.status, 200);
   const { akun, segmen } = r.body.data;
-  assert.deepEqual(akun.map((a) => a.kunci), ["piutang", "penjualan", "diskon", "ongkir", "lainnya", "retur", "kas_tunai"]);
+  assert.deepEqual(akun.map((a) => a.kunci), [
+    "piutang", "penjualan", "diskon", "ongkir", "lainnya", "retur", "kas_tunai",
+    // migrasi 009 (pembelian)
+    "persediaan_bahan_baku", "persediaan_packaging", "beban_kebersihan", "hutang_belum_ditagih", "utang_usaha",
+    "ongkir_pembelian", "diskon_pembelian", "lainnya_pembelian", "hpp",
+  ]);
+  assert.equal(akun.find((a) => a.kunci === "hutang_belum_ditagih").akun_nama, "210203 Hutang Pembelian Belum Ditagih");
   assert.equal(akun[0].label, "Piutang Usaha");
   assert.equal(akun[0].akun_nama, "110201 Piutang Usaha");
   assert.deepEqual(akun[0].tipe_boleh, ["piutang_usaha"]);

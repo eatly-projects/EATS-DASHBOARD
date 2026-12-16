@@ -11,6 +11,9 @@ export const JENIS = ["data_induk", "transaksi", "pengaturan", "laporan"];
 
 export const SEMUA_AKSI = ["lihat", "buat", "ubah", "hapus"];
 
+/** Menu laporan baca-saja (hanya hak Lihat). */
+const menuBaca = (kode, nama, path, keterangan) => ({ kode, nama, jenis: "laporan", path, aksi: ["lihat"], keteranganAksi: { lihat: keterangan } });
+
 export const MODUL = [
   {
     kode: "pengaturan",
@@ -97,6 +100,24 @@ export const MODUL = [
     ],
   },
   {
+    // Pembelian diinput di aplikasi Operasional; EATS hanya membaca dan membukukan (rancangan "Pembelian di
+    // EATS", disetujui Lutfi 15 Des 2026). Menu baru ini boleh tampil (perintah Lutfi 16 Des 2026).
+    kode: "pembelian",
+    nama: "Pembelian",
+    menu: [
+      menuBaca("faktur_pembelian", "Faktur Pembelian", "/pembelian/faktur", "Melihat invoice supplier dan sisa hutangnya dari aplikasi Operasional"),
+      menuBaca("umur_hutang", "Umur Hutang", "/pembelian/umur-hutang", "Melihat hutang ke supplier per supplier, menurut lama telatnya"),
+      menuBaca("penerimaan_barang", "Penerimaan Barang", "/pembelian/penerimaan-barang", "Melihat barang yang diterima dari supplier (Tambah Stok)"),
+      menuBaca("belum_ditagih", "Barang Diterima Belum Ditagih", "/pembelian/belum-ditagih", "Melihat barang yang sudah diterima tetapi invoice supplier-nya belum ada"),
+      menuBaca(
+        "pembayaran_retur_pembelian",
+        "Pembayaran & Retur Pembelian",
+        "/pembelian/pembayaran-retur",
+        "Melihat pembayaran ke supplier, retur pembelian, uang kembali dari supplier, dan koreksi invoice",
+      ),
+    ],
+  },
+  {
     kode: "laporan",
     nama: "Laporan",
     menu: [
@@ -125,7 +146,7 @@ export const MODUL = [
  * Yang tetap tampil: modul Pengaturan (khusus Administrator, termasuk Pemetaan Operasional),
  * Penjualan › Penerimaan Penjualan, dan Penjualan › Jurnal Otomatis (tahap 4: pratinjau November–Desember 2026
  * untuk uji coba Desember, sinkron mulai 1 Januari 2027). Untuk menyembunyikan Jurnal Otomatis juga, tambahkan
- * "jurnal_otomatis" ke daftar ini.
+ * "jurnal_otomatis" ke daftar ini. Modul Pembelian (16 Des 2026) juga tampil seluruhnya.
  */
 export const MENU_TERSEMBUNYI = new Set([
   "departemen",

@@ -390,12 +390,25 @@ function saringKejadian(penuh, { dari, sampai }) {
     for (const x of isi[daftar]) tersentuh.add(x.dokumen?.id ?? x.id);
   }
   if (Array.isArray(penuh.cek_dokumen)) isi.cek_dokumen = penuh.cek_dokumen.filter((c) => tersentuh.has(c.id_dokumen));
+  // Pembelian (kontrak 12): sama, disaring menurut `tanggal` setiap baris. Invoice supplier memakai tanggal
+  // barang diterima (`tanggal`), bukan tanggal_invoice, sama dengan Operasional.
+  const invoiceTersentuh = new Set();
+  for (const daftar of ["penerimaan_barang", "invoice_supplier", "koreksi_invoice_supplier", "pembayaran_supplier", "retur_pembelian", "pengembalian_supplier", "nilai_persediaan"]) {
+    if (!Array.isArray(penuh[daftar])) continue;
+    isi[daftar] = penuh[daftar].filter(dalam);
+    for (const x of isi[daftar]) {
+      const idInvoice = daftar === "invoice_supplier" ? x.id : (x.invoice?.id ?? x.invoice_id);
+      if (idInvoice) invoiceTersentuh.add(idInvoice);
+    }
+  }
+  if (Array.isArray(penuh.cek_invoice_supplier)) isi.cek_invoice_supplier = penuh.cek_invoice_supplier.filter((c) => invoiceTersentuh.has(c.id_invoice));
   return isi;
 }
 
 /**
  * Menyalakan tiruan di 127.0.0.1 port acak (atau `port`).
  * Opsi: status (bawaan 200), isi (data §89), kejadian (data penuh /kejadian, disaring per rentang),
+ * hutang (fungsi per_tanggal → isi /hutang),
  * tunda (ms sebelum menjawab), mentah (teks jawaban apa adanya), kunci (kalau diisi, header X-Api-Key
  * lain dijawab 401 seperti Operasional). `permintaan` mencatat setiap { jalur, query } yang diterima.
  */
@@ -406,7 +419,7 @@ export async function mulaiTiruan(opsiAwal = {}, port = 0) {
   const server = http.createServer((req, res) => {
     const kirim = () => {
       const alamat = new URL(req.url, "http://tiruan");
-      const jenis = { "/api/eaats/piutang": "piutang", "/api/eaats/kejadian": "kejadian" }[alamat.pathname];
+      const jenis = { "/api/eaats/piutang": "piutang", "/api/eaats/kejadian": "kejadian", "/api/eaats/hutang": "hutang" }[alamat.pathname];
       if (req.method !== "GET" || !jenis) {
         res.writeHead(404, { "content-type": "application/json" });
         return res.end(JSON.stringify({ ok: false, error: "Tidak ada." }));
@@ -423,7 +436,12 @@ export async function mulaiTiruan(opsiAwal = {}, port = 0) {
         res.writeHead(opsi.status, { "content-type": "text/html" });
         return res.end(opsi.mentah);
       }
-      const data = jenis === "piutang" ? opsi.isi : saringKejadian(opsi.kejadian, query);
+      const data =
+        jenis === "piutang"
+          ? opsi.isi
+          : jenis === "hutang"
+            ? (opsi.hutang ?? (() => ({ baris: [], per_supplier: [], cek: [], periode_terkunci: [] })))(query.per_tanggal ?? null)
+            : saringKejadian(opsi.kejadian, query);
       res.writeHead(opsi.status, { "content-type": "application/json", "cache-control": "no-store" });
       const pesan = { 401: "Kunci Eaats salah atau tidak dikirim.", 503: "Kunci Eaats belum diatur" }[opsi.status] ?? "galat";
       res.end(JSON.stringify(opsi.status < 400 ? { ok: true, data } : { ok: false, error: pesan }));

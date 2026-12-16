@@ -12,7 +12,7 @@
 import { kueri } from "../../shared/db/pool.js";
 import { AppError } from "../../shared/http.js";
 
-const JALUR = { piutang: "/api/eaats/piutang", kejadian: "/api/eaats/kejadian" };
+const JALUR = { piutang: "/api/eaats/piutang", kejadian: "/api/eaats/kejadian", hutang: "/api/eaats/hutang" };
 
 const belumDipasang = () =>
   new AppError(503, "OPERASIONAL_BELUM_DIPASANG", "Kunci sambungan ke Operasional belum dipasang. Laporkan ke Lutfi.");
@@ -34,6 +34,9 @@ const DAFTAR_WAJIB = {
   piutang: ["baris", "cek"],
   // Kontrak bagian 9: empat daftar kejadian, cek, dan cek_dokumen.
   kejadian: ["tagihan", "retur", "pembayaran", "pengembalian", "cek", "cek_dokumen"],
+  // Kontrak bagian 11: hutang ke supplier, bentuk sama dengan piutang. Dengan `per_tanggal` dipanggil tanpa
+  // cadangan (cadangan satu kunci per jenis hanya untuk hutang hari ini).
+  hutang: ["baris", "cek"],
 };
 
 /** Bentuk minimal jawaban satu jenis data: ok, generated_at teks, dan daftar wajibnya berupa array. */

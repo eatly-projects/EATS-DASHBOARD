@@ -19,7 +19,16 @@ const PETUNJUK_AKUN = {
   ongkir: "Ongkos kirim yang ditagihkan ke klien.",
   lainnya: "Biaya lain yang ditagihkan ke klien.",
   retur: "Nota Retur dari aplikasi Operasional.",
-  kas_tunai: "Pembayaran dan pengembalian uang tunai.",
+  kas_tunai: "Pembayaran, pengembalian uang, dan belanja tunai.",
+  persediaan_bahan_baku: "Bahan masakan (dan barang jadi) yang diterima dari supplier.",
+  persediaan_packaging: "Kemasan yang diterima dari supplier.",
+  beban_kebersihan: "Bahan kebersihan: langsung menjadi beban saat diterima.",
+  hutang_belum_ditagih: "Barang sudah diterima, invoice supplier belum datang.",
+  utang_usaha: "Invoice supplier yang belum dibayar.",
+  ongkir_pembelian: "Ongkos kirim di invoice supplier dan koreksi yang menaikkan invoice.",
+  diskon_pembelian: "Potongan di invoice supplier dan koreksi yang menurunkan invoice.",
+  lainnya_pembelian: "Biaya lain di invoice supplier.",
+  hpp: "Pemakaian bahan bulanan dari stok opname, dan selisih nilai retur pembelian.",
 };
 const TANPA = "tanpa";
 /** "2027-01-31" → "31 Januari 2027". */

@@ -159,5 +159,21 @@ export function gabungPotongan(daftar) {
     pembayaran_invoice_tanpa_co: satukan("pembayaran_invoice_tanpa_co"),
     cek: daftar.flatMap((d) => d.cek ?? []),
     cek_dokumen: satukan("cek_dokumen", "id_dokumen"),
+    // Pembelian (kontrak bagian 12). Daftar yang tidak dikirim Operasional lama tetap tidak ada.
+    ...Object.fromEntries(
+      DAFTAR_PEMBELIAN.filter((k) => daftar.some((d) => Array.isArray(d[k]))).map((k) => [k, satukan(k, k === "cek_invoice_supplier" ? "id_invoice" : "id")]),
+    ),
+    ...(daftar.some((d) => Array.isArray(d.periode_terkunci)) ? { periode_terkunci: daftar.findLast((d) => Array.isArray(d.periode_terkunci)).periode_terkunci } : {}),
   };
 }
+
+const DAFTAR_PEMBELIAN = [
+  "penerimaan_barang",
+  "invoice_supplier",
+  "koreksi_invoice_supplier",
+  "pembayaran_supplier",
+  "retur_pembelian",
+  "pengembalian_supplier",
+  "nilai_persediaan",
+  "cek_invoice_supplier",
+];

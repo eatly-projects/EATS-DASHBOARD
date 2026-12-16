@@ -38,8 +38,11 @@ export function KotakMasalah({ judul, butir, aksi }) {
   );
 }
 
+// Peringatan pembelian membawa kalimatnya sendiri (`pesan`).
 const teksPeringatan = (p) =>
-  p.jenis === "cek_dokumen"
+  p.pesan
+    ? p.pesan
+    : p.jenis === "cek_dokumen"
     ? `${p.nomor}: sisa piutang menurut EATS ${formatRupiah(p.menurut_eats)}, menurut Operasional ${formatRupiah(p.menurut_operasional)}.`
     : `${p.nomor} (${p.customer}) sudah dibatalkan, tetapi masih ada uang klien ${formatRupiah(p.jumlah)}. Kembalikan atau pindahkan uangnya di aplikasi Operasional.`;
 
@@ -54,8 +57,8 @@ export function DaftarPeringatan({ peringatan, keterangan }) {
       </p>
       {keterangan && <p className="mt-1 pl-6 text-muted-foreground">{keterangan}</p>}
       <ul className="mt-3 space-y-2 pl-6">
-        {peringatan.map((p) => (
-          <li key={`${p.jenis}-${p.nomor}`} className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+        {peringatan.map((p, i) => (
+          <li key={`${p.jenis}-${p.nomor}-${i}`} className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
             <span className="text-foreground">{teksPeringatan(p)}</span>
             <TombolOperasional url={p.url_operasional} className="shrink-0 self-start" />
           </li>

@@ -22,10 +22,16 @@ const api = (method, jalur, body) => panggil(app.url, cookieAdmin, method, jalur
 
 // Jurnal Otomatis ikut tampil (rencana tahap 4: pratinjau November–Desember 2026 untuk uji coba Desember).
 const TAMPIL_PENJUALAN = ["penerimaan_penjualan", "jurnal_otomatis"];
+// Modul Pembelian tampil seluruhnya (perintah Lutfi 16 Des 2026, rancangan "Pembelian di EATS").
+const TAMPIL_PEMBELIAN = semuaMenu()
+  .filter((m) => m.modul.kode === "pembelian")
+  .map((m) => m.kode);
 
-test("yang tampil hanya Pengaturan, Penerimaan Penjualan, dan Jurnal Otomatis; semua menu lain tersembunyi", () => {
+test("yang tampil hanya Pengaturan, Penerimaan Penjualan, Jurnal Otomatis, dan Pembelian; semua menu lain tersembunyi", () => {
   const tampil = semuaMenu().filter((m) => !MENU_TERSEMBUNYI.has(m.kode));
-  assert.ok(tampil.every((m) => m.modul.kode === "pengaturan" || TAMPIL_PENJUALAN.includes(m.kode)));
+  assert.ok(tampil.every((m) => m.modul.kode === "pengaturan" || m.modul.kode === "pembelian" || TAMPIL_PENJUALAN.includes(m.kode)));
+  assert.ok(TAMPIL_PEMBELIAN.includes("faktur_pembelian"));
+  assert.ok(TAMPIL_PEMBELIAN.every((k) => !MENU_TERSEMBUNYI.has(k)));
   assert.ok(tampil.some((m) => m.kode === "penerimaan_penjualan"));
   assert.ok(tampil.some((m) => m.kode === "pemetaan_operasional"));
   assert.ok(MENU_TERSEMBUNYI.has("ringkasan_laba_rugi"));
@@ -36,7 +42,8 @@ test("yang tampil hanya Pengaturan, Penerimaan Penjualan, dan Jurnal Otomatis; s
 test("navigasi Administrator: Pengaturan + Penjualan › Penerimaan Penjualan, beranda Penerimaan Penjualan", async () => {
   const r = await api("GET", "/navigasi");
   assert.equal(r.status, 200);
-  assert.deepEqual(r.body.data.modul.map((m) => m.kode), ["pengaturan", "penjualan"]);
+  assert.deepEqual(r.body.data.modul.map((m) => m.kode), ["pengaturan", "penjualan", "pembelian"]);
+  assert.deepEqual(r.body.data.modul.find((m) => m.kode === "pembelian").menu.map((m) => m.kode), TAMPIL_PEMBELIAN);
   const penjualan = r.body.data.modul.find((m) => m.kode === "penjualan");
   assert.deepEqual(penjualan.menu.map((m) => m.kode), TAMPIL_PENJUALAN);
   assert.equal(penjualan.menu[0].path, "/penjualan/penerimaan-penjualan");
@@ -54,9 +61,9 @@ test("beranda: Ringkasan kalau tampil, lalu Penerimaan Penjualan, lalu menu pert
 
 test("matriks Akses Grup tidak memuat menu tersembunyi", async () => {
   const kode = menuMatriks().flatMap((m) => m.menu.map((x) => x.kode));
-  assert.deepEqual(kode, TAMPIL_PENJUALAN);
+  assert.deepEqual(kode, [...TAMPIL_PENJUALAN, ...TAMPIL_PEMBELIAN]);
   const r = await api("GET", "/akses-grup/menu");
-  assert.deepEqual(r.body.data.map((m) => m.kode), ["penjualan"]);
+  assert.deepEqual(r.body.data.map((m) => m.kode), ["penjualan", "pembelian"]);
 });
 
 test("rapikanHak menolak menu tersembunyi, dan tetap menyalakan Lihat untuk menu yang tampil", () => {

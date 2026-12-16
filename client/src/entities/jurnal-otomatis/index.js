@@ -10,6 +10,14 @@ export const NAMA_JENIS = {
   pengembalian: "Pengembalian uang",
   pindah_dokumen: "Pindah uang",
   invoice_tanpa_co: "Penjualan tanpa CO",
+  penerimaan_barang: "Barang diterima",
+  belanja_tunai: "Belanja tunai",
+  invoice_supplier: "Invoice supplier",
+  koreksi_invoice_supplier: "Koreksi invoice supplier",
+  pembayaran_supplier: "Bayar supplier",
+  retur_pembelian: "Retur pembelian",
+  pengembalian_supplier: "Uang kembali dari supplier",
+  hpp_bulanan: "HPP bulanan",
 };
 
 export const NAMA_HASIL = {

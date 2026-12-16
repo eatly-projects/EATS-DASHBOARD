@@ -21,8 +21,30 @@ export const LABEL_AKUN = {
   lainnya: "Pendapatan Lain-lain",
   retur: "Retur Penjualan",
   kas_tunai: "Kas (tunai)",
+  // Pembelian (rancangan "Pembelian di EATS", migrasi 009).
+  persediaan_bahan_baku: "Persediaan Bahan Baku",
+  persediaan_packaging: "Persediaan Packaging",
+  beban_kebersihan: "Beban Bahan Kebersihan",
+  hutang_belum_ditagih: "Hutang Pembelian Belum Ditagih",
+  utang_usaha: "Utang Usaha (supplier)",
+  ongkir_pembelian: "Ongkos Kirim Pembelian",
+  diskon_pembelian: "Diskon Pembelian",
+  lainnya_pembelian: "Biaya Lain Pembelian",
+  hpp: "Harga Pokok Penjualan (HPP)",
 };
 export const KUNCI_AKUN = Object.keys(LABEL_AKUN);
+/** Kunci pemetaan pembelian: baru ada di database setelah migrasi 009 dipasang. */
+export const KUNCI_PEMBELIAN = [
+  "persediaan_bahan_baku",
+  "persediaan_packaging",
+  "beban_kebersihan",
+  "hutang_belum_ditagih",
+  "utang_usaha",
+  "ongkir_pembelian",
+  "diskon_pembelian",
+  "lainnya_pembelian",
+  "hpp",
+];
 /** Tipe akun yang boleh dipakai untuk setiap kunci pemetaan (diperiksa saat menyimpan DAN saat menyusun). */
 export const TIPE_BOLEH = {
   piutang: ["piutang_usaha"],
@@ -32,12 +54,21 @@ export const TIPE_BOLEH = {
   lainnya: ["pendapatan", "pendapatan_lainnya"],
   retur: ["pendapatan"],
   kas_tunai: ["kas_bank"],
+  persediaan_bahan_baku: ["persediaan"],
+  persediaan_packaging: ["persediaan"],
+  beban_kebersihan: ["beban", "beban_pokok_penjualan", "beban_lainnya"],
+  hutang_belum_ditagih: ["liabilitas_jangka_pendek", "utang_usaha"],
+  utang_usaha: ["utang_usaha"],
+  ongkir_pembelian: ["beban", "beban_pokok_penjualan"],
+  diskon_pembelian: ["beban_pokok_penjualan", "pendapatan_lainnya"],
+  lainnya_pembelian: ["beban", "beban_pokok_penjualan", "beban_lainnya"],
+  hpp: ["beban_pokok_penjualan"],
 };
 const TIPE_KAS_BANK = ["kas_bank"];
 const URUTAN_JENIS = { tagihan: 1, retur: 2, pembayaran: 3, pengembalian: 4, pindah_dokumen: 5, invoice_tanpa_co: 6 };
 const TEMPAT_PEMETAAN = "Pengaturan › Pemetaan Operasional";
 
-const baris = (akun_id, debit, kredit, { departemen_id = null, catatan = "", otomatis = false, dokumen = null } = {}) => ({
+export const baris = (akun_id, debit, kredit, { departemen_id = null, catatan = "", otomatis = false, dokumen = null } = {}) => ({
   akun_id,
   debit,
   kredit,
@@ -57,7 +88,23 @@ const baris = (akun_id, debit, kredit, { departemen_id = null, catatan = "", oto
 export function susunJurnalOtomatis(k, { mulaiBuku, pemetaan }) {
   const masalah = new Set();
   const jurnal = [];
+  const { akun, lini, kasBank } = buatPemakai(pemetaan, masalah);
 
+  // Kejadian bernilai nol (misalnya Nota Retur barang gratis) tidak punya baris, jadi tidak menjadi jurnal:
+  // jurnal tanpa rincian ditolak database dan akan menghentikan seluruh sinkron.
+  const tambah = (x, jenis, isi) => {
+    const barisBernilai = isi.baris.filter((b) => b.debit > 0n || b.kredit > 0n);
+    if (!barisBernilai.length) return;
+    jurnal.push({ jenis, kejadian_id: x.id, nomor: x.nomor, tanggal: x.tanggal, url_operasional: x.url_operasional, ...isi, baris: barisBernilai });
+  };
+  return susunPenjualan(k, { mulaiBuku, akun, lini, kasBank, tambah, jurnal, masalah });
+}
+
+/**
+ * Pemakai akun pemetaan, dipakai jurnal penjualan dan pembelian. Masalah (akun belum diatur, nonaktif, akun
+ * induk, tipe salah, rekening belum dipasangkan) dikumpulkan di `masalah` (Set) dan menghentikan sinkron.
+ */
+export function buatPemakai(pemetaan, masalah) {
   // Akun pemetaan bisa berubah sesudah disimpan (dinonaktifkan, diberi sub akun, atau tipenya diganti
   // selama belum dipakai), jadi diperiksa lagi setiap kali dipakai.
   const pakai = (id, label, tipeBoleh) => {
@@ -89,15 +136,10 @@ export function susunJurnalOtomatis(k, { mulaiBuku, pemetaan }) {
     masalah.add(`${label} dari Operasional belum dipasangkan ke akun Kas & Bank. Atur di ${TEMPAT_PEMETAAN}.`);
     return null;
   };
+  return { pakai, akun, lini, kasBank };
+}
 
-  // Kejadian bernilai nol (misalnya Nota Retur barang gratis) tidak punya baris, jadi tidak menjadi jurnal:
-  // jurnal tanpa rincian ditolak database dan akan menghentikan seluruh sinkron.
-  const tambah = (x, jenis, isi) => {
-    const barisBernilai = isi.baris.filter((b) => b.debit > 0n || b.kredit > 0n);
-    if (!barisBernilai.length) return;
-    jurnal.push({ jenis, kejadian_id: x.id, nomor: x.nomor, tanggal: x.tanggal, url_operasional: x.url_operasional, ...isi, baris: barisBernilai });
-  };
-
+function susunPenjualan(k, { mulaiBuku, akun, lini, kasBank, tambah, jurnal, masalah }) {
   for (const t of k.tagihan) {
     if (t.batal_at || t.tanggal < mulaiBuku) continue;
     const dep = { departemen_id: lini(t.segmen) };

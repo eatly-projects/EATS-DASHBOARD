@@ -81,7 +81,8 @@ test("pemetaan bawaan", async () => {
   assert.equal(peta.retur, "400003");
   assert.equal(peta.kas_tunai, "110101");
   assert.equal(peta["segmen:maklon"], "Maklon");
-  assert.equal(rows.length, 11);
+  // 007: 7 akun + 4 lini bisnis; 009 (pembelian) menambah 9 kunci.
+  assert.equal(rows.length, 20);
 });
 
 test("hanya satu sinkron berjalan", () =>

@@ -27,7 +27,9 @@ export async function muatPemetaan(db = pool) {
   ]);
   const kunci = new Map(peta.map((p) => [p.kunci, p]));
   return {
-    akun: Object.fromEntries(KUNCI_AKUN.map((k) => [k, kunci.get(k)?.akun_id ?? null])),
+    // Kunci yang ada di database: kunci pembelian baru ada setelah migrasi 009.
+    adaKunci: new Set(kunci.keys()),
+    akun:Object.fromEntries(KUNCI_AKUN.map((k) => [k, kunci.get(k)?.akun_id ?? null])),
     akunInfo: new Map(akun.map((a) => [a.id, { kode: a.kode, nama: a.nama, tipe: a.tipe, nonaktif: a.nonaktif, punya_anak: a.punya_anak }])),
     segmen: Object.fromEntries(SEGMEN_OPERASIONAL.map((s) => [s, kunci.get(`segmen:${s}`)?.departemen_id ?? null])),
     rekeningUtama: perusahaan[0]?.akun_rekening_utama_id ?? null,
@@ -67,7 +69,7 @@ export async function pemetaanUntukLayar() {
     "select id, bank, nomor_akhir, akun_id, terlihat_at from rekening_operasional order by bank, nomor_akhir, id",
   );
   return {
-    akun: KUNCI_AKUN.map((k) => ({
+    akun: KUNCI_AKUN.filter((k) => p.adaKunci.has(k)).map((k) => ({
       kunci: k,
       label: LABEL_AKUN[k],
       akun_id: p.akun[k],
@@ -127,7 +129,8 @@ export async function simpanPemetaan(body, req) {
     for (const [kunci, id] of Object.entries(body.akun ?? {})) {
       const a = await periksaAkun(k, id, LABEL_AKUN[kunci], TIPE_BOLEH[kunci]);
       const l = lamaPer.get(kunci);
-      if (l?.akun_id === id) continue;
+      if (!l) throw galat.permintaan(`Pemetaan ${LABEL_AKUN[kunci]} belum tersedia: pembaruan database belum dipasang.`);
+      if (l.akun_id === id) continue;
       await k.query("update pemetaan_operasional set akun_id = $2, diubah_oleh = $3, diubah_at = now() where kunci = $1", [kunci, id, req.pengguna.id]);
       sebelum[`Akun ${LABEL_AKUN[kunci]}`] = l?.akun_nama ?? "—";
       sesudah[`Akun ${LABEL_AKUN[kunci]}`] = `${a.kode} ${a.nama}`;

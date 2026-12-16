@@ -47,7 +47,11 @@ export async function bersihkanDataUji() {
   await kueri(
     `update pemetaan_operasional p set akun_id = (select id from akun where kode = d.kode)
        from (values ('piutang', '110201'), ('penjualan', '400001'), ('diskon', '400004'), ('ongkir', '400005'),
-                    ('lainnya', '700002'), ('retur', '400003'), ('kas_tunai', '110101')) as d (kunci, kode)
+                    ('lainnya', '700002'), ('retur', '400003'), ('kas_tunai', '110101'),
+                    -- Pembelian (migrasi 009).
+                    ('persediaan_bahan_baku', '110402'), ('persediaan_packaging', '110403'), ('beban_kebersihan', '600017'),
+                    ('hutang_belum_ditagih', '210203'), ('utang_usaha', '210101'), ('ongkir_pembelian', '600011'),
+                    ('diskon_pembelian', '500002'), ('lainnya_pembelian', '600016'), ('hpp', '500001')) as d (kunci, kode)
       where p.kunci = d.kunci and p.akun_id in (${akunUji})`,
   );
   await kueri(`update rekening_operasional set akun_id = null where akun_id in (${akunUji})`);

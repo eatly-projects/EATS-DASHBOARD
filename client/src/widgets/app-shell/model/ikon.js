@@ -16,9 +16,14 @@ import {
   FiEdit3,
   FiFile,
   FiFileText,
+  FiFlag,
   FiGitMerge,
   FiHash,
+  FiInbox,
   FiLayers,
+  FiPackage,
+  FiShoppingCart,
+  FiTruck,
   FiList,
   FiPieChart,
   FiRefreshCw,
@@ -27,12 +32,13 @@ import {
   FiShield,
   FiSliders,
   FiThumbsUp,
+  FiTrendingDown,
   FiUploadCloud,
   FiUsers,
 } from "react-icons/fi";
 
 /** Ikon modul: dipakai judul kelompok di matriks Akses Grup. */
-export const IKON_MODUL = { pengaturan: FiSettings, perusahaan: FiBriefcase, buku_besar: FiBookOpen, kas_bank: FiCreditCard, penjualan: FiShoppingBag, laporan: FiPieChart };
+export const IKON_MODUL = { pengaturan: FiSettings, perusahaan: FiBriefcase, buku_besar: FiBookOpen, kas_bank: FiCreditCard, penjualan: FiShoppingBag, pembelian: FiShoppingCart, laporan: FiPieChart };
 
 export const ikonModul = (kode) => IKON_MODUL[kode] ?? FiFile;
 
@@ -57,6 +63,14 @@ export const IKON_MENU = {
   penerimaan_penjualan: FiDollarSign,
   umur_piutang: FiCalendar,
   jurnal_otomatis: FiRefreshCw,
+  faktur_pembelian: FiFileText,
+  umur_hutang: FiCalendar,
+  penerimaan_barang: FiTruck,
+  belum_ditagih: FiInbox,
+  pembayaran_retur_pembelian: FiPackage,
+  cek_pembelian: FiCheckSquare,
+  saldo_awal_pembelian: FiFlag,
+  hpp_bulanan: FiTrendingDown,
   ringkasan_laba_rugi: FiBarChart2,
   laporan_keuangan: FiPieChart,
   unggah_laporan: FiUploadCloud,
@@ -88,6 +102,14 @@ export const KETERANGAN_MENU = {
   penerimaan_penjualan: "Semua invoice klien dari aplikasi Operasional: yang sudah dibayar dan yang masih belum dibayar",
   umur_piutang: "Piutang klien dari aplikasi Operasional per pelanggan, dikelompokkan menurut lama telatnya",
   jurnal_otomatis: "Penjualan, retur, dan pembayaran dari aplikasi Operasional yang dibukukan otomatis",
+  faktur_pembelian: "Invoice supplier dari aplikasi Operasional, angkanya sama dengan halaman Tagihan Supplier",
+  umur_hutang: "Hutang ke supplier per supplier, dikelompokkan menurut lama telatnya",
+  penerimaan_barang: "Barang yang diterima dari supplier (Tambah Stok di Operasional) dan cara bayarnya",
+  belum_ditagih: "Barang sudah diterima tapi invoice supplier-nya belum datang",
+  pembayaran_retur_pembelian: "Pembayaran ke supplier, retur pembelian, uang kembali dari supplier, dan koreksi invoice",
+  hpp_bulanan: "HPP setiap bulan dari stok opname akhir bulan: persediaan awal + pembelian − retur − persediaan akhir",
+  saldo_awal_pembelian: "Angka saldo awal hutang supplier dan persediaan per 31 Desember 2026, beserta rinciannya",
+  cek_pembelian: "Apakah hutang supplier di Buku Besar EATS sama dengan aplikasi Operasional",
   laporan_keuangan: "Neraca, Laba Rugi, Neraca Percobaan, Buku Besar, dan Jurnal; bisa diunduh Excel atau dicetak",
 };
 

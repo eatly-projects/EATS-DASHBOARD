@@ -2,6 +2,25 @@
 
 > Catatan kronologis. Yang terbaru di atas.
 
+## 2026-12-16 — Pembelian di EATS tahap D–G (T467, cabang `asisten/T467-perintah-lutfi-di-terminal-16`, belum di-push)
+
+- **D — menu Pembelian (tampil, baca-saja):** Faktur Pembelian, Umur Hutang (dari `/hutang`, dicocokkan dengan
+  ringkasan per supplier Tagihan Supplier), Penerimaan Barang, Barang Diterima Belum Ditagih, Pembayaran & Retur
+  Pembelian (dari `/kejadian`, kontrak bagian 12).
+- **E — jurnal otomatis pembelian** (sinkron + pratinjau Nov–Des 2026): barang diterima, belanja tunai, invoice
+  supplier, koreksi invoice, bayar supplier, retur, uang kembali. Sinkron juga mengambil data pembelian 366 hari
+  sebelum buku dimulai. Cek silang per invoice dan per Tambah Stok; menu **Cek Pembelian** (Buku Besar tersimpan
+  vs Operasional per tanggal).
+- **F — menu Saldo Awal Pembelian:** angka saldo awal per 31 Des 2026 (Utang Usaha, Hutang Pembelian Belum Ditagih,
+  Persediaan Bahan Baku, Persediaan Packaging) + rincian. Tidak menulis; Finance mengisi di Akun Perkiraan.
+- **G — HPP bulanan** dari dua stok opname berurutan (jurnal `hpp_bulanan` bertanggal opname) + menu **HPP Bulanan**.
+- **Migrasi `009_jurnal_pembelian.sql`: terpasang di `finance_uji` saja** (izin Lutfi L188; schema lain tidak
+  berubah). **BELUM di `finance`** (menunggu izin Lutfi). Selama belum dipasang di `finance`, jurnal pembelian
+  tidak disusun dan sinkron penjualan tetap berjalan seperti sebelumnya.
+- **Terverifikasi:** tes tanpa database 69/69; build + lint client lulus; **`npm run uji` di `finance_uji`
+  323/323 lulus** (termasuk `pembelian-menu`, `pembelian-sinkron`, `jurnal-otomatis-*`, `menu-tersembunyi`, `hak`).
+  Dua tes lama (`migrasi-007`, `pemetaan-operasional`) disesuaikan karena 009 menambah 9 kunci pemetaan.
+
 ## 2026-12-16 — Tahap 4 jurnal otomatis: tes lengkap, migrasi production, digabung ke main
 
 Lanjutan T448 dengan izin Lutfi L177 (16 Des ±08.50).

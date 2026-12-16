@@ -16,6 +16,7 @@ import { ambilKejadianRentang } from "../jurnal-otomatis/sinkron.service.js";
 import { bacaHutang, bacaPembelian } from "./pembelian.baca.js";
 import { susunBelumDitagih, susunHutangLayar, susunPembayaranRetur, susunPenerimaanLayar } from "./pembelian.layar.js";
 import { cekPembelianBuku, saldoAwalPembelian } from "./pembelian.cek.service.js";
+import { hppBulanan } from "./pembelian.hpp.service.js";
 
 export const pembelianRouter = Router();
 pembelianRouter.use(wajibMasuk);
@@ -55,6 +56,8 @@ pembelianRouter.get("/cek", wajibHak("cek_pembelian", "lihat"), async (req, res)
 );
 
 pembelianRouter.get("/saldo-awal", wajibHak("saldo_awal_pembelian", "lihat"), async (_req, res) => kirim(res, await saldoAwalPembelian()));
+
+pembelianRouter.get("/hpp", wajibHak("hpp_bulanan", "lihat"), async (_req, res) => kirim(res, await hppBulanan()));
 
 pembelianRouter.get("/pembayaran-retur", wajibHak("pembayaran_retur_pembelian", "lihat"), async (req, res) => {
   const r = bacaRentang(req.query);

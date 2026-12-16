@@ -7,6 +7,7 @@
 import { buatPemakai, KUNCI_PEMBELIAN } from "../jurnal-otomatis/susun.js";
 import { bacaPembelian } from "./pembelian.baca.js";
 import { cekPembelian, susunJurnalPembelian } from "./pembelian.susun.js";
+import { susunHppBulanan } from "./pembelian.hpp.js";
 
 export const DAFTAR_PEMBELIAN = [
   "penerimaan_barang",
@@ -51,7 +52,8 @@ export function hitungPembelian(data, { mulaiBuku, pemetaan }) {
   const pemakai = buatPemakai(pemetaan, masalah);
   const hasil = susunJurnalPembelian(p, { mulaiBuku, pemakai });
   const cek = cekPembelian(hasil.jurnal, p, { mulaiBuku, akunUtang: pemetaan.akun.utang_usaha, akunBelumDitagih: pemetaan.akun.hutang_belum_ditagih });
-  const hpp = { jurnal: [], peringatan: [], rincian: [] };
+  // Tahap G: HPP bulanan dari stok opname (hanya kalau Operasional mengirim nilai persediaan).
+  const hpp = Array.isArray(data.nilai_persediaan) ? susunHppBulanan(p, { mulaiBuku, akun: pemakai.akun }) : { jurnal: [], peringatan: [], rincian: [] };
   return {
     p,
     jurnal: [...hasil.jurnal, ...hpp.jurnal],

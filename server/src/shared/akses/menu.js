@@ -122,6 +122,7 @@ export const MODUL = [
         "/pembelian/saldo-awal",
         "Melihat angka saldo awal hutang supplier dan persediaan per 31 Desember 2026 dari aplikasi Operasional",
       ),
+      menuBaca("hpp_bulanan", "HPP Bulanan", "/pembelian/hpp", "Melihat hitungan HPP setiap bulan dari stok opname akhir bulan"),
     ],
   },
   {

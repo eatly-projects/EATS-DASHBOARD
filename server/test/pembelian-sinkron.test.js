@@ -73,6 +73,13 @@ test("sinkron membukukan pembelian Januari 2027 bersama penjualan; semua seimban
   assert.equal(await saldo("210101", "2027-01-31"), "760000.00");
   // Hutang Pembelian Belum Ditagih: P5 360.000 − invoice I3 600.000 (P6 di saldo awal).
   assert.equal(await saldo("210203", "2027-01-31"), "-240000.00");
+  // Tahap G: HPP Januari dari opname 31 Des dan 31 Jan (bahan baku 1.058.000, packaging 475.000).
+  const { rows: hpp } = await kueri(
+    `select j.nomor, to_char(j.tanggal, 'YYYY-MM-DD') as tanggal, sum(b.debit)::text as debit
+       from jurnal j join jurnal_baris b on b.jurnal_id = j.id
+      where j.tipe = 'operasional' and j.kejadian_jenis = 'hpp_bulanan' group by j.id`,
+  );
+  assert.deepEqual(hpp, [{ nomor: "HPP Januari 2027", tanggal: "2027-01-31", debit: "1533000.00" }]);
   const { rows: inv } = await kueri("select count(*)::int as n from jurnal where tipe = 'operasional' and kejadian_jenis = 'invoice_supplier' and kejadian_id = $1", [I.I3]);
   assert.equal(inv[0].n, 1, "invoice Januari untuk barang Desember ikut lewat pengambilan data sebelum buku");
 });
@@ -91,6 +98,9 @@ test("Cek Pembelian per 31 Januari: per invoice cocok; saldo Utang Usaha beda se
   assert.equal(c.saldo.utang_usaha.operasional, "1260000.00");
   assert.equal(c.saldo.utang_usaha.selisih, "-500000.00");
   assert.equal(c.saldo.belum_ditagih.selisih, "-850000.00");
+  // Sesudah HPP Januari, persediaan EATS hanya beda sebesar saldo awal persediaan (opname 31 Des).
+  assert.equal(c.saldo.persediaan_bahan_baku.selisih, "-3000000.00");
+  assert.equal(c.saldo.persediaan_packaging.selisih, "-1000000.00");
 });
 
 test("Saldo Awal Pembelian per 31 Desember 2026", async () => {

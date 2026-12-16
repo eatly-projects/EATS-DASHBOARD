@@ -2,6 +2,22 @@
 
 > Catatan kronologis. Yang terbaru di atas.
 
+## 2026-12-16 — Tahap 4 jurnal otomatis: tes lengkap, migrasi production, digabung ke main
+
+Lanjutan T448 dengan izin Lutfi L177 (16 Des ±08.50).
+
+- **Terverifikasi:** `npm run uji` di `finance_uji`: **279/279 lulus** (termasuk `menu-tersembunyi`). Build
+  client lulus.
+- **Migrasi `007_jurnal_otomatis.sql` dan `008_invoice_tanpa_co.sql` terpasang di `finance`** (urut, tiap berkas
+  satu transaksi). Schema lain tidak berubah. Dicek ulang lewat `finance_app`: 4 tabel baru bisa dibaca dan
+  ditulis, `pemetaan_operasional` berisi 11 baris bawaan, akun 400005 Pendapatan Ongkir ada, tipe jurnal
+  `operasional` dan jenis `invoice_tanpa_co` ada di constraint, kolom `jurnal_baris.dokumen_operasional_id` ada.
+- **Menu Jurnal Otomatis TAMPIL** (keputusan Lutfi L177).
+- **Digabung ke `main`** dengan merge biasa (strategi `ours`: isi cabang ini sudah memuat 469c960 hasil gabungan
+  tangan 15 Des, dicek dengan `git diff origin/main`: tidak ada fitur main yang hilang).
+- **Menunggu Lutfi:** `CRON_SECRET` di Vercel `eats-dashboard-server` (diisi Lutfi sendiri). Sampai terisi,
+  sinkron malam 01.00 WIB (`/api/jurnal-otomatis/malam`) ditolak; sinkron manual dari layar tetap bisa.
+
 ## 2026-12-15 — Tahap 4 digabung dengan main (Penerimaan Penjualan + menu tersembunyi)
 
 Tugas T448 (Tahap A rancangan "Pembelian di EATS": jurnal otomatis penjualan diselesaikan dulu). Cabang

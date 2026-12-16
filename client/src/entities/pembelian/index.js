@@ -32,4 +32,5 @@ export const useUmurHutang = () => usePembelian("umur-hutang", "/pembelian/umur-
 export const usePenerimaanBarang = (rentang) => usePembelian("penerimaan-barang", "/pembelian/penerimaan-barang", rentang);
 export const useBelumDitagih = () => usePembelian("belum-ditagih", "/pembelian/belum-ditagih");
 export const useCekPembelian = (per) => usePembelian("cek", "/pembelian/cek", per ? { per } : undefined);
-export const usePembayaranRetur =(rentang) => usePembelian("pembayaran-retur", "/pembelian/pembayaran-retur", rentang);
+export const useSaldoAwalPembelian = () => usePembelian("saldo-awal", "/pembelian/saldo-awal");
+export const usePembayaranRetur = (rentang) => usePembelian("pembayaran-retur", "/pembelian/pembayaran-retur", rentang);

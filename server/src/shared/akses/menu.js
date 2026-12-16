@@ -116,6 +116,12 @@ export const MODUL = [
         "Melihat pembayaran ke supplier, retur pembelian, uang kembali dari supplier, dan koreksi invoice",
       ),
       menuBaca("cek_pembelian", "Cek Pembelian", "/pembelian/cek", "Melihat kecocokan hutang supplier di Buku Besar EATS dengan aplikasi Operasional"),
+      menuBaca(
+        "saldo_awal_pembelian",
+        "Saldo Awal Pembelian",
+        "/pembelian/saldo-awal",
+        "Melihat angka saldo awal hutang supplier dan persediaan per 31 Desember 2026 dari aplikasi Operasional",
+      ),
     ],
   },
   {

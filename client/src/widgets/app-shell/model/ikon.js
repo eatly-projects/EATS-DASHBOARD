@@ -16,6 +16,7 @@ import {
   FiEdit3,
   FiFile,
   FiFileText,
+  FiFlag,
   FiGitMerge,
   FiHash,
   FiInbox,
@@ -67,6 +68,7 @@ export const IKON_MENU = {
   belum_ditagih: FiInbox,
   pembayaran_retur_pembelian: FiPackage,
   cek_pembelian: FiCheckSquare,
+  saldo_awal_pembelian: FiFlag,
   ringkasan_laba_rugi: FiBarChart2,
   laporan_keuangan: FiPieChart,
   unggah_laporan: FiUploadCloud,
@@ -103,6 +105,7 @@ export const KETERANGAN_MENU = {
   penerimaan_barang: "Barang yang diterima dari supplier (Tambah Stok di Operasional) dan cara bayarnya",
   belum_ditagih: "Barang sudah diterima tapi invoice supplier-nya belum datang",
   pembayaran_retur_pembelian: "Pembayaran ke supplier, retur pembelian, uang kembali dari supplier, dan koreksi invoice",
+  saldo_awal_pembelian: "Angka saldo awal hutang supplier dan persediaan per 31 Desember 2026, beserta rinciannya",
   cek_pembelian: "Apakah hutang supplier di Buku Besar EATS sama dengan aplikasi Operasional",
   laporan_keuangan: "Neraca, Laba Rugi, Neraca Percobaan, Buku Besar, dan Jurnal; bisa diunduh Excel atau dicetak",
 };

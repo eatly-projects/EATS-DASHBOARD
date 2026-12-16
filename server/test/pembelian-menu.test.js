@@ -90,6 +90,14 @@ test("Cek Pembelian sebelum buku dimulai: hanya keterangan", async () => {
   assert.equal((await api("/pembelian/cek?per=2099-01-01")).status, 400);
 });
 
+test("Saldo Awal Pembelian lewat HTTP: sebelum 31 Desember 2026 angkanya sementara", async () => {
+  const r = await api("/pembelian/saldo-awal");
+  assert.equal(r.status, 200);
+  if (r.body.data.keadaan === "belum_aktif") return; // migrasi 009 belum dipasang
+  assert.equal(r.body.data.tanggal_saldo_awal, "2026-12-31");
+  assert.equal(r.body.data.sementara, r.body.data.hari_ini < "2026-12-31");
+});
+
 test("hak menu: Operator tanpa hak 403, dengan hak Lihat 200", async () => {
   const { rows: g } = await kueri("insert into akses_grup (nama) values ('UJI Pembelian') returning id");
   await kueri("insert into akses_grup_hak (grup_id, menu_kode, lihat) values ($1, 'umur_hutang', true)", [g[0].id]);
